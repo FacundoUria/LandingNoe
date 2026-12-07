@@ -75,7 +75,7 @@ export const PROMO = {
 // Sección "Evento" (el flyer recreado en HTML, debajo del formulario) y su link en el header.
 // Sin fecha de vencimiento: se muestra mientras activa sea true; para sacarla, poné activa: false.
 export const EVENTO = {
-  activa: true,
+  activa: false,
   titulo: 'Pausa & Glow',
   bajada: 'Un encuentro para calmar la mente y brillar',
   fechaDia: '28',
