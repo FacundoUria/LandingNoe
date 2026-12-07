@@ -30,7 +30,7 @@ export default function BotonCarrito() {
       onClick={abrir}
       aria-haspopup="dialog"
       aria-label={cantidadTotal ? `Abrir carrito (${plural(cantidadTotal, 'unidad', 'unidades')})` : 'Abrir carrito'}
-      className="relative flex items-center justify-center w-10 h-10 rounded-full text-slate-700 transition-colors duration-200 hover:bg-slate-100 hover:text-arbell-blue active:bg-slate-200"
+      className="relative flex items-center justify-center w-10 h-10 rounded-full text-slate-700 transition duration-200 hover:bg-slate-100 hover:text-arbell-blue active:bg-slate-200 active:scale-90"
     >
       <Icono nombre="bolsa" className="w-6 h-6" strokeWidth={1.8} />
       {cantidadTotal > 0 && (

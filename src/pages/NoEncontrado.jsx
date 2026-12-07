@@ -18,13 +18,13 @@ export default function NoEncontrado({ tipo = 'pagina' }) {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           to="/tienda"
-          className="rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-95"
+          className="rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-[0.96]"
         >
           {N.tienda}
         </Link>
         <Link
           to="/"
-          className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition duration-200 hover:border-arbell-blue/40 hover:text-arbell-blue active:scale-95"
+          className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition duration-200 hover:border-arbell-blue/40 hover:text-arbell-blue active:scale-[0.96]"
         >
           {N.inicio}
         </Link>

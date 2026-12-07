@@ -9,7 +9,7 @@ import Icono from './Icono.jsx'
 import NotaPrecio from './NotaPrecio.jsx'
 
 const BOTON =
-  'relative mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition duration-200 active:scale-95'
+  'relative mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition duration-200 active:scale-[0.96]'
 const BOTON_AZUL = `${BOTON} border-transparent bg-arbell-blue text-white shadow-sm shadow-arbell-blue/20 hover:bg-[#006bb4] hover:shadow-md hover:shadow-arbell-blue/30`
 
 /** Tarjeta de la grilla: foto, categoría, nombre, precio y "Agregar". Titulo: h2 en /tienda, h3 en relacionados. */

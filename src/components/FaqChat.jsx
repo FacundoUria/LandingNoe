@@ -286,7 +286,7 @@ export default function FaqChat() {
                   <button
                     type="button"
                     onClick={goToForm}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-arbell-blue px-4 py-2 text-xs font-bold text-white shadow-sm transition duration-200 hover:bg-arbell-dark active:scale-95"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-arbell-blue px-4 py-2 text-xs font-bold text-white shadow-sm transition duration-200 hover:bg-arbell-dark active:scale-[0.96]"
                   >
                     {chat.cierreBoton}
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -332,7 +332,7 @@ export default function FaqChat() {
                     userAsked.current = true
                     ask(index)
                   }}
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-arbell-blue/30 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-arbell-blue transition duration-200 hover:border-arbell-blue hover:bg-arbell-blue hover:text-white hover:opacity-100 active:scale-95 ${
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-arbell-blue/30 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-arbell-blue transition duration-200 hover:border-arbell-blue hover:bg-arbell-blue hover:text-white hover:opacity-100 active:scale-[0.96] ${
                     done ? 'opacity-55' : ''
                   }`}
                 >

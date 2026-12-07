@@ -27,7 +27,7 @@ function StoreIcon({ className }) {
 }
 
 const STORE_BUTTON_CLASS =
-  'group inline-flex items-center gap-1.5 bg-linear-to-r from-arbell-blue to-sky-500 text-white font-bold rounded-full shadow-sm hover:shadow-md hover:shadow-arbell-blue/30 hover:brightness-110 active:scale-95 transition duration-200'
+  'group inline-flex items-center gap-1.5 bg-linear-to-r from-arbell-blue to-sky-500 text-white font-bold rounded-full shadow-sm hover:shadow-md hover:shadow-arbell-blue/30 hover:brightness-110 active:scale-[0.96] transition duration-200'
 
 // Scroll spy: devuelve el id de la sección que cruza la franja central de la pantalla
 function useActiveSection(ids) {
@@ -274,7 +274,7 @@ export default function Header() {
               aria-controls="menu-mobile"
               aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
               onClick={() => setMenuOpen((open) => !open)}
-              className="flex items-center justify-center w-10 h-10 rounded-full text-slate-700 transition-colors duration-200 hover:bg-slate-100 active:bg-slate-200"
+              className="flex items-center justify-center w-10 h-10 rounded-full text-slate-700 transition duration-200 hover:bg-slate-100 active:bg-slate-200 active:scale-90"
             >
               {/* Hamburguesa → X: las líneas de arriba y abajo giran hacia el centro */}
               <span aria-hidden="true" className="relative block w-5 h-4">

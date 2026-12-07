@@ -14,6 +14,7 @@ import { useProducto, useProductos } from '../hooks/useCatalogo.js'
 import { useSacudida } from '../hooks/useSacudida.js'
 import { recortar, useSeo } from '../hooks/useSeo.js'
 import { formatPrecio } from '../lib/texto.js'
+import Roll from '../components/Roll.jsx'
 import NoEncontrado from './NoEncontrado.jsx'
 
 const { producto: P } = TIENDA
@@ -64,7 +65,7 @@ function SinStock({ producto }) {
         href={whatsappUrl(`¡Hola! Quería consultar por ${producto.nombre}, que figura sin stock en la tienda.`)}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-95"
+        className="mt-4 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-[0.96]"
       >
         <WhatsAppIcon className="w-5 h-5" />
         {P.sinStockBoton}
@@ -180,14 +181,10 @@ function Detalle({ producto }) {
                 <button
                   type="button"
                   onClick={agregarAlCarrito}
-                  className="group relative flex-1 inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-arbell-blue px-3 sm:px-4 py-3.5 text-[13px] sm:text-sm font-extrabold uppercase tracking-wide sm:tracking-wider text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] hover:shadow-xl hover:shadow-arbell-blue/40 active:scale-95"
+                  className="group relative flex-1 inline-flex items-center justify-center gap-2 overflow-hidden brillo-hover rounded-xl bg-arbell-blue px-3 sm:px-4 py-3.5 text-[13px] sm:text-sm font-extrabold uppercase tracking-wide sm:tracking-wider text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] hover:shadow-xl hover:shadow-arbell-blue/40 active:scale-[0.96]"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-linear-to-r from-transparent via-white/25 to-transparent animate-shine"
-                  />
                   <Icono nombre="bolsa" className="relative hidden sm:block w-5 h-5" />
-                  <span className="relative">{P.agregar}</span>
+                  <Roll>{P.agregar}</Roll>
                 </button>
               </div>
 

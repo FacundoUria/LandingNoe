@@ -158,13 +158,9 @@ export default function Evento() {
             href={whatsappUrl(EVENTO.mensajeWhatsApp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative mt-7 inline-flex w-full sm:w-auto items-center justify-center gap-2.5 overflow-hidden rounded-xl px-8 py-4 text-sm font-extrabold uppercase tracking-wider text-[#0f2a12] shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl active:scale-95 focus-visible:outline-white"
+            className="group relative mt-7 inline-flex w-full sm:w-auto items-center justify-center gap-2.5 overflow-hidden brillo-hover rounded-xl px-8 py-4 text-sm font-extrabold uppercase tracking-wider text-[#0f2a12] shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl active:scale-[0.96] focus-visible:outline-white"
             style={{ backgroundColor: GOLD }}
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-linear-to-r from-transparent via-white/50 to-transparent animate-shine"
-            />
             <WhatsAppIcon className="relative w-5 h-5" />
             <span className="relative">Reservar mi lugar</span>
           </a>

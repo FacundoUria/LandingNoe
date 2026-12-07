@@ -44,7 +44,7 @@ class ErrorTienda extends Component {
           <button
             type="button"
             onClick={this.reintentar}
-            className="rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white transition hover:bg-[#006bb4] active:scale-95"
+            className="rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white transition hover:bg-[#006bb4] active:scale-[0.96]"
           >
             {TIENDA.error.boton}
           </button>
@@ -52,7 +52,7 @@ class ErrorTienda extends Component {
             href={whatsappUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl border border-emerald-500 px-6 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 active:scale-95"
+            className="rounded-xl border border-emerald-500 px-6 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.96]"
           >
             {TIENDA.producto.sinStockBoton}
           </a>

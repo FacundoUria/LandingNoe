@@ -10,6 +10,7 @@ import Cantidad from './Cantidad.jsx'
 import FotoProducto from './FotoProducto.jsx'
 import Icono from './Icono.jsx'
 import NotaPrecio from './NotaPrecio.jsx'
+import Roll from '../Roll.jsx'
 
 const { carrito: C } = TIENDA
 const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -175,7 +176,7 @@ export default function CarritoPanel() {
             <Link
               to="/tienda"
               onClick={cerrar}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-95"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-[0.96]"
             >
               {C.verTienda}
               <Icono nombre="flecha" className="w-4 h-4" />
@@ -210,10 +211,10 @@ export default function CarritoPanel() {
                   href={linkPedido(lineas)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:shadow-xl active:scale-95"
+                  className="relative mt-4 flex w-full items-center justify-center gap-2 overflow-hidden brillo-hover rounded-xl bg-emerald-500 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:shadow-xl active:scale-[0.96]"
                 >
                   <WhatsAppIcon className="w-5 h-5" />
-                  {C.pedir}
+                  <Roll>{C.pedir}</Roll>
                 </a>
               ) : (
                 <p className="mt-4 rounded-xl bg-slate-100 px-4 py-3.5 text-center text-sm font-bold text-slate-500">{C.pedir}</p>

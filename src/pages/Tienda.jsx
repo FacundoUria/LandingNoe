@@ -15,12 +15,12 @@ import { useSeo } from '../hooks/useSeo.js'
 import { coincideBusqueda, plural } from '../lib/texto.js'
 
 const PILDORA =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition duration-200 active:scale-95'
+  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition duration-200 active:scale-[0.96]'
 const PILDORA_ACTIVA = `${PILDORA} border-arbell-blue bg-arbell-blue text-white shadow-sm shadow-arbell-blue/25`
 const PILDORA_INACTIVA = `${PILDORA} border-slate-200 bg-white text-slate-700 hover:border-arbell-blue/40 hover:text-arbell-blue`
 
 const BOTON_WHATSAPP =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-95'
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-[0.96]'
 
 // Columnas que ocupa el bloque "¿No encontrás lo que buscás?" en la grilla (2 / 3 / 4 columnas):
 // los lugares libres de la última fila, o una fila entera si está completa. Clases escritas enteras
@@ -157,7 +157,7 @@ export default function Tienda() {
                 href={STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-arbell-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-arbell-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-[0.96]"
               >
                 {TIENDA.vacia.catalogo}
                 <span className="sr-only">(se abre en otra pestaña)</span>
@@ -254,7 +254,7 @@ export default function Tienda() {
                 <div className="mt-6 flex flex-col items-center gap-4">
                   <Link
                     to="/tienda"
-                    className="inline-flex items-center gap-2 rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-95"
+                    className="inline-flex items-center gap-2 rounded-xl bg-arbell-blue px-6 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-[0.96]"
                   >
                     {TIENDA.sinResultados.boton}
                   </Link>

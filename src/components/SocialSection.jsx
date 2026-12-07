@@ -32,7 +32,7 @@ export default function SocialSection() {
             <li key={name}>
               <a
                 aria-label={ariaLabel}
-                className={`flex items-center justify-center w-10 h-10 lg:w-11 lg:h-11 rounded-xl text-white shadow-sm ring-0 transition duration-300 ease-spring hover:scale-115 hover:-rotate-8 hover:ring-4 hover:shadow-lg active:scale-95 ${badgeClass}`}
+                className={`flex items-center justify-center w-10 h-10 lg:w-11 lg:h-11 rounded-xl text-white shadow-sm ring-0 transition duration-300 ease-spring hover:scale-115 hover:-rotate-8 hover:ring-4 hover:shadow-lg active:scale-[0.96] ${badgeClass}`}
                 href={href}
                 rel="noopener noreferrer"
                 target="_blank"

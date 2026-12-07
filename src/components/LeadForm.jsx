@@ -4,6 +4,7 @@ import { FORMULARIO } from '../content.js'
 import { useSacudida } from '../hooks/useSacudida.js'
 import { WhatsAppIcon } from './icons.jsx'
 import Pop from './Pop.jsx'
+import Roll from './Roll.jsx'
 import TeamFaces from './TeamFaces.jsx'
 
 const INITIAL_FORM = {
@@ -320,7 +321,7 @@ export default function LeadForm() {
 
             <div className="col-span-2 mt-1">
               <button
-                className="group relative overflow-hidden w-full py-3.5 px-4 bg-arbell-blue text-white font-extrabold text-sm uppercase tracking-wider rounded-xl shadow-lg shadow-arbell-blue/25 transition duration-200 flex items-center justify-center gap-2 enabled:hover:-translate-y-0.5 enabled:hover:bg-[#006bb4] enabled:hover:shadow-xl enabled:hover:shadow-arbell-blue/40 enabled:active:scale-95 disabled:opacity-80 disabled:cursor-wait"
+                className="group relative overflow-hidden brillo-hover w-full py-3.5 px-4 bg-arbell-blue text-white font-extrabold text-sm uppercase tracking-wider rounded-xl shadow-lg shadow-arbell-blue/25 transition duration-200 flex items-center justify-center gap-2 enabled:hover:-translate-y-0.5 enabled:hover:bg-[#006bb4] enabled:hover:shadow-xl enabled:hover:shadow-arbell-blue/40 enabled:active:scale-[0.96] disabled:opacity-80 disabled:cursor-wait"
                 type="submit"
                 disabled={sending}
               >
@@ -334,13 +335,8 @@ export default function LeadForm() {
                   </>
                 ) : (
                   <>
-                    {/* Brillo que cruza el botón cada ~4s */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shine"
-                    />
                     <WhatsAppIcon className="relative w-5 h-5" />
-                    <span className="relative">{FORMULARIO.boton}</span>
+                    <Roll>{FORMULARIO.boton}</Roll>
                     <svg
                       className="relative w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
                       fill="none"

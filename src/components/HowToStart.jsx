@@ -136,7 +136,7 @@ export default function HowToStart() {
         <Reveal className="mt-10 text-center">
           <a
             href={`#${SECTION_IDS.formulario}`}
-            className="group inline-flex items-center gap-2 bg-arbell-blue text-white font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-xl shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl hover:shadow-arbell-blue/35 active:scale-95"
+            className="group relative overflow-hidden brillo-hover inline-flex items-center gap-2 bg-arbell-blue text-white font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-xl shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl hover:shadow-arbell-blue/35 active:scale-[0.96]"
           >
             {COMO_EMPEZAR.boton}
             <svg
