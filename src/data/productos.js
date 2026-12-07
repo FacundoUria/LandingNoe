@@ -39,6 +39,7 @@
 const FRAGANCIAS_FEMENINAS = 'Fragancias femeninas'
 const FRAGANCIAS_MASCULINAS = 'Fragancias masculinas'
 const ORIGENES = 'Orígenes'
+const VERANO = 'Verano'
 
 // Rutas de la foto grande y la chica de un producto
 const fotos = (slug) => ({
@@ -753,6 +754,47 @@ export const PRODUCTOS = [
       'Combina eucalipto, mentol y alcanfor para una sensación refrescante que ayuda a respirar mejor. Ideal para momentos de malestar o para purificar el ambiente.',
     destacados: ['Eucalipto', 'Mentol', 'Alcanfor'],
     ...fotos('spray-eucalivia'),
+    variantes: [],
+    stock: true,
+  },
+
+  // ══ VERANO ══════════════════════════════════════════════════════════════════════════════════════
+  {
+    slug: 'sun-autobronceante-progresivo',
+    nombre: 'Sun Autobronceante Progresivo',
+    categoria: VERANO,
+    precio: 19900,
+    presentacion: '100 g',
+    descripcion:
+      'Autobronceante corporal que aporta un tono dorado de manera gradual, sin necesidad de exponerse al sol. Su efecto progresivo permite construir la intensidad del color con aplicaciones sucesivas, para un resultado natural, luminoso y uniforme. Ideal para preparar la piel antes del verano, mantener el tono después de las vacaciones o lucir bronceada en cualquier época del año.',
+    destacados: ['Efecto progresivo', 'Sin sol', 'Resultado natural'],
+    ...fotos('sun-autobronceante-progresivo'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'sun-protector-solar-fps-30',
+    nombre: 'Sun Protector Solar FPS 30',
+    categoria: VERANO,
+    precio: 29900,
+    presentacion: '150 g',
+    descripcion:
+      'Protección y luminosidad para disfrutar el verano. Ayuda a proteger la piel frente a la radiación UVA y UVB, a prevenir las quemaduras solares y el fotoenvejecimiento. Textura liviana que no deja sensación grasosa y se distribuye fácilmente sobre el cuerpo. Ideal para actividades al aire libre y para incorporar a la rutina diaria todo el año.',
+    destacados: ['FPS 30', 'UVA/UVB', 'Textura liviana', 'No grasa'],
+    ...fotos('sun-protector-solar-fps-30'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'bixa-orellana',
+    nombre: 'Bixa Orellana',
+    categoria: VERANO,
+    precio: 19900,
+    presentacion: '30 cápsulas',
+    descripcion:
+      'Suplemento dietario que prepara la piel desde el interior para lograr un bronceado más dorado, uniforme y duradero. Su combinación de bixa orellana, betacaroteno, vitamina C, selenio y cobre acompaña el proceso natural de bronceado y aporta antioxidantes.', // TODO texto oficial
+    destacados: ['Bixa orellana', 'Betacaroteno', 'Vitamina C', 'Selenio', 'Cobre', 'Suplemento dietario'],
+    ...fotos('bixa-orellana'),
     variantes: [],
     stock: true,
   },
