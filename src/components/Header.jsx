@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { EVENTO, SECTION_IDS, STORE_URL } from '../config.js'
 import { NAV } from '../content.js'
+import { useCarrito } from '../context/carrito.js'
+import Doodle from './Doodle.jsx'
+import BotonCarrito from './tienda/BotonCarrito.jsx'
 
 // "Evento" solo mientras la sección está activa
 const SECTION_LINKS = [
@@ -49,11 +53,24 @@ function useActiveSection(ids) {
 }
 
 const SECTION_LINK_IDS = SECTION_LINKS.map(({ id }) => id)
+const NO_SECTIONS = []
+
+// Link a una sección de la landing: ancla en la misma página, o "/#id" desde la tienda
+function SectionLink({ id, onLanding, ...props }) {
+  return onLanding ? <a href={`#${id}`} {...props} /> : <Link to={`/#${id}`} {...props} />
+}
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const activeId = useActiveSection(SECTION_LINK_IDS)
+  const { pathname } = useLocation()
+  const onLanding = pathname === '/'
+  // "Tienda" marcada en /tienda y en las páginas de producto
+  const onStore = pathname === '/tienda' || pathname.startsWith('/producto/')
+  const { cantidadTotal } = useCarrito()
+  // En la landing la bolsa aparece solo si ya hay algo en el carrito; en la tienda, siempre
+  const showCart = !onLanding || cantidadTotal > 0
+  const activeId = useActiveSection(onLanding ? SECTION_LINK_IDS : NO_SECTIONS)
   const headerRef = useRef(null)
   const menuButtonRef = useRef(null)
   const firstMenuLinkRef = useRef(null)
@@ -98,6 +115,34 @@ export default function Header() {
     style: { transitionDelay: menuOpen ? `${80 + index * 60}ms` : '0ms' },
   })
 
+  // Panel mobile. Landing: secciones + Tienda (+ la tienda online de Arbell, abajo).
+  // Tienda: Inicio + Tienda + secciones de la landing.
+  const menuLinks = [
+    ...(onLanding
+      ? []
+      : [
+          { key: 'inicio', label: NAV.inicio, to: '/' },
+          { key: 'tienda', label: NAV.tienda, to: '/tienda', current: onStore },
+        ]),
+    ...SECTION_LINKS.map(({ id, label }) => (onLanding ? { key: id, label, href: `#${id}` } : { key: id, label, to: `/#${id}` })),
+    ...(onLanding ? [{ key: 'tienda', label: NAV.tienda, to: '/tienda' }] : []),
+  ]
+
+  const logoContent = (
+    <>
+      <img
+        src="/images/logo.jpg"
+        alt=""
+        className="w-9 h-9 rounded-full object-cover border border-sky-200 shadow-xs"
+      />
+      <div className="flex flex-col text-left leading-none">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Distribuidora</span>
+        <span className="text-sm font-extrabold text-arbell-blue tracking-tight">Bellissima</span>
+      </div>
+    </>
+  )
+  const logoClass = 'flex items-center gap-1.5 rounded-lg transition-opacity duration-200 hover:opacity-80'
+
   return (
     // El header ocupa siempre h-16 en el flujo (sin saltos de layout); al scrollear se achica
     // solo la barra visible y el resto queda transparente y sin capturar clics.
@@ -108,51 +153,73 @@ export default function Header() {
         } ${scrolled || menuOpen ? 'shadow-md' : 'shadow-sm'}`}
       >
         <div className="page-container h-full flex items-center justify-between gap-3">
-          <a
-            aria-label="Distribuidora Bellissima - Inicio"
-            className="flex items-center gap-1.5 rounded-lg transition-opacity duration-200 hover:opacity-80"
-            href="#"
-          >
-            <img
-              src="/images/logo.jpg"
-              alt=""
-              className="w-9 h-9 rounded-full object-cover border border-sky-200 shadow-xs"
-            />
-            <div className="flex flex-col text-left leading-none">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Distribuidora</span>
-              <span className="text-sm font-extrabold text-arbell-blue tracking-tight">Bellissima</span>
-            </div>
-          </a>
+          {onLanding ? (
+            <a aria-label="Distribuidora Bellissima - Inicio" className={logoClass} href="#">
+              {logoContent}
+            </a>
+          ) : (
+            <Link aria-label="Distribuidora Bellissima - Inicio" className={logoClass} to="/">
+              {logoContent}
+            </Link>
+          )}
 
           {/* Desktop */}
           <nav aria-label="Principal" className="hidden lg:flex items-center gap-7">
+            {!onLanding && (
+              <Link to="/" className="link-underline rounded-sm text-sm font-semibold text-slate-600 hover:text-arbell-blue">
+                {NAV.inicio}
+              </Link>
+            )}
+            <Link
+              to="/tienda"
+              aria-current={onStore ? 'page' : undefined}
+              className={`link-underline relative rounded-sm text-sm font-semibold hover:text-arbell-blue ${
+                onStore ? 'text-arbell-blue' : 'text-slate-600'
+              }`}
+            >
+              {NAV.tienda}
+              {onLanding && (
+                <Doodle type="sparkle" twinkle delay={600} strokeWidth={3} className="absolute -right-3.5 -top-2.5 w-3.5 h-3.5 text-amber-400" />
+              )}
+            </Link>
             {SECTION_LINKS.map(({ id, label }) => {
               const active = activeId === id
               return (
-                <a
+                <SectionLink
                   key={id}
-                  href={`#${id}`}
+                  id={id}
+                  onLanding={onLanding}
                   aria-current={active ? 'location' : undefined}
                   className={`link-underline rounded-sm text-sm font-semibold hover:text-arbell-blue ${
                     active ? 'text-arbell-blue' : 'text-slate-600'
                   }`}
                 >
                   {label}
-                </a>
+                </SectionLink>
               )
             })}
-            <a className={`${STORE_BUTTON_CLASS} text-sm px-4 py-2`} href={STORE_URL} rel="noopener noreferrer" target="_blank">
-              {NAV.tiendaLargo}
-              <StoreIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </a>
+            {onLanding && (
+              <a className={`${STORE_BUTTON_CLASS} text-sm px-4 py-2`} href={STORE_URL} rel="noopener noreferrer" target="_blank">
+                {NAV.tiendaLargo}
+                <StoreIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </a>
+            )}
+            {showCart && (
+              <span className="-ml-3">
+                <BotonCarrito />
+              </span>
+            )}
           </nav>
 
           {/* Mobile y tablet */}
           <div className="flex items-center gap-1.5 lg:hidden">
-            <a className={`${STORE_BUTTON_CLASS} text-xs px-3 py-1.5`} href={STORE_URL} rel="noopener noreferrer" target="_blank">
-              {NAV.tiendaCorto}
-              <StoreIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </a>
+            {onLanding && (
+              <a className={`${STORE_BUTTON_CLASS} text-xs px-3 py-1.5`} href={STORE_URL} rel="noopener noreferrer" target="_blank">
+                {NAV.tiendaCorto}
+                <StoreIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </a>
+            )}
+            {showCart && <BotonCarrito />}
             <button
               ref={menuButtonRef}
               type="button"
@@ -192,30 +259,43 @@ export default function Header() {
           }`}
         >
           <ul className="page-container py-2">
-            {SECTION_LINKS.map(({ id, label }, index) => (
-              <li key={id} {...menuItemClass(index)}>
+            {menuLinks.map(({ key, label, to, href, current }, index) => {
+              const linkProps = {
+                ref: index === 0 ? firstMenuLinkRef : undefined,
+                onClick: closeMenu,
+                'aria-current': current ? 'page' : undefined,
+                className: `block px-2 py-3 rounded-lg text-sm font-semibold transition-colors duration-200 hover:bg-slate-50 hover:text-arbell-blue ${
+                  current ? 'text-arbell-blue' : 'text-slate-700'
+                }`,
+              }
+              return (
+                <li key={key} {...menuItemClass(index)}>
+                  {to ? (
+                    <Link to={to} {...linkProps}>
+                      {label}
+                    </Link>
+                  ) : (
+                    <a href={href} {...linkProps}>
+                      {label}
+                    </a>
+                  )}
+                </li>
+              )
+            })}
+            {onLanding && (
+              <li {...menuItemClass(menuLinks.length)}>
                 <a
-                  ref={index === 0 ? firstMenuLinkRef : undefined}
-                  href={`#${id}`}
+                  href={STORE_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
                   onClick={closeMenu}
-                  className="block px-2 py-3 rounded-lg text-sm font-semibold text-slate-700 transition-colors duration-200 hover:bg-slate-50 hover:text-arbell-blue"
+                  className="mt-1 flex items-center justify-between px-2 py-3 rounded-lg border-t border-slate-100 text-sm font-bold text-arbell-blue transition-colors duration-200 hover:bg-sky-50"
                 >
-                  {label}
+                  {NAV.tiendaLargo}
+                  <StoreIcon className="w-4 h-4" />
                 </a>
               </li>
-            ))}
-            <li {...menuItemClass(SECTION_LINKS.length)}>
-              <a
-                href={STORE_URL}
-                rel="noopener noreferrer"
-                target="_blank"
-                onClick={closeMenu}
-                className="mt-1 flex items-center justify-between px-2 py-3 rounded-lg border-t border-slate-100 text-sm font-bold text-arbell-blue transition-colors duration-200 hover:bg-sky-50"
-              >
-                {NAV.tiendaLargo}
-                <StoreIcon className="w-4 h-4" />
-              </a>
-            </li>
+            )}
           </ul>
         </nav>
       </div>

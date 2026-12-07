@@ -6,6 +6,9 @@ export const NAV = {
   preguntasFrecuentes: 'Preguntas frecuentes',
   tiendaCorto: 'Ver tienda',
   tiendaLargo: 'Ver tienda online',
+  // Tienda propia (/tienda)
+  tienda: 'Tienda',
+  inicio: 'Inicio',
 }
 
 export const HERO = {
@@ -223,6 +226,86 @@ export const COMO_EMPEZAR = {
 
 export const REDES = {
   titulo: '¡Conectemos!',
+}
+
+// Tienda (/tienda, /producto/:slug y el carrito). Los productos están en src/data/productos.js.
+export const TIENDA = {
+  // Pestaña del navegador y Google. Al título se le suma " | Distribuidora Bellissima".
+  seo: {
+    titulo: 'Tienda',
+    descripcion:
+      'Tienda online de Distribuidora Bellissima, Distribuidora Oficial Arbell. Elegí tus productos, armá tu pedido y coordinamos pago y entrega por WhatsApp.',
+  },
+  badge: 'Tienda online',
+  // Lo que va entre ** lleva el subrayado a mano
+  titulo: 'Nuestra **tienda**',
+  bajada: 'Elegí tus productos, armá tu pedido y lo coordinamos por WhatsApp.',
+  firma: '— Mary y Noe ♡',
+  buscador: 'Buscá un producto',
+  todas: 'Todas',
+  limpiar: 'Limpiar filtros',
+  // Debajo de cada precio (tarjetas, página del producto y carrito)
+  notaPrecio: 'Precio de referencia · se confirma por WhatsApp',
+  destacado: 'Destacado',
+  agregar: 'Agregar',
+  agregado: '¡Agregado!',
+  // Botón de la tarjeta cuando el producto tiene variantes (se eligen en su página)
+  elegirOpcion: 'Elegir opción',
+  sinResultados: {
+    titulo: 'No encontramos productos',
+    texto: 'Probá con otra palabra o mirá todas las categorías.',
+    boton: 'Ver todos los productos',
+    consulta: '¿Buscás algo puntual? Consultanos por WhatsApp',
+  },
+  // Sin ningún producto con stock
+  vacia: {
+    titulo: 'Estamos renovando la tienda',
+    texto: 'Mientras tanto, consultanos por WhatsApp qué productos hay disponibles.',
+  },
+  producto: {
+    elegirOpcion: 'Elegí una opción',
+    faltaOpcion: 'Elegí una opción para agregarlo al carrito.',
+    cantidad: 'Cantidad',
+    agregar: 'Agregar al carrito',
+    consulta: '¿Dudas? Consultanos por WhatsApp',
+    relacionados: 'También en',
+    sinStock: 'Sin stock por ahora',
+    sinStockTexto: 'Este producto se agotó. Escribinos y te contamos las opciones.',
+    sinStockBoton: 'Consultar por WhatsApp',
+  },
+  carrito: {
+    titulo: 'Tu pedido',
+    vacio: 'Tu carrito está vacío',
+    vacioTexto: 'Elegí tus productos en la tienda y armá tu pedido.',
+    verTienda: 'Ver la tienda',
+    pedir: 'Hacer pedido por WhatsApp',
+    coordinamos: 'Coordinamos pago y entrega por WhatsApp',
+    seguir: 'Seguir comprando',
+    vaciar: 'Vaciar carrito',
+    sinStock: 'Sin stock por ahora · no va en el pedido',
+    total: 'Total',
+  },
+  // Mensaje de WhatsApp con el pedido (lo arma src/lib/pedido.js)
+  mensaje: {
+    saludo: '¡Hola! Quiero hacer este pedido desde la tienda web:',
+    variante: 'Variante',
+    cantidad: 'Cantidad',
+    subtotal: 'Subtotal',
+    total: 'Total',
+    cierre: 'Sé que los precios son de referencia. ¿Me confirman y coordinamos pago y entrega?',
+  },
+  noEncontrado: {
+    pagina: 'No encontramos esta página',
+    producto: 'No encontramos este producto',
+    texto: 'Puede que el link esté mal escrito o que el producto ya no esté en la tienda.',
+    tienda: 'Ir a la tienda',
+    inicio: 'Volver al inicio',
+  },
+  error: {
+    titulo: 'No pudimos cargar la tienda',
+    texto: 'Revisá tu conexión y probá de nuevo.',
+    boton: 'Reintentar',
+  },
 }
 
 export const FOOTER = {

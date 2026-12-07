@@ -1,0 +1,88 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { useCarrito } from '../../context/carrito.js'
+import { TIENDA } from '../../content.js'
+import { formatPrecio } from '../../lib/texto.js'
+import FotoProducto from './FotoProducto.jsx'
+import Icono from './Icono.jsx'
+import NotaPrecio from './NotaPrecio.jsx'
+
+const BOTON =
+  'relative mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition duration-200 active:scale-95'
+const BOTON_AZUL = `${BOTON} border-transparent bg-arbell-blue text-white shadow-sm shadow-arbell-blue/20 hover:bg-[#006bb4] hover:shadow-md hover:shadow-arbell-blue/30`
+
+/** Tarjeta de la grilla: foto, categoría, nombre, precio y "Agregar". Titulo: h2 en /tienda, h3 en relacionados. */
+export default function ProductCard({ producto, Titulo = 'h2' }) {
+  const { agregar } = useCarrito()
+  const [agregado, setAgregado] = useState(false)
+  const url = `/producto/${producto.slug}`
+  // Con variantes, la opción se elige en la página del producto
+  const conVariantes = producto.variantes.length > 0
+
+  useEffect(() => {
+    if (!agregado) return
+    const timer = setTimeout(() => setAgregado(false), 1800)
+    return () => clearTimeout(timer)
+  }, [agregado])
+
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 ease-soft hover:-translate-y-1 hover:shadow-lg hover:shadow-arbell-blue/10">
+      <Link to={url} tabIndex={-1} aria-hidden="true" className="relative block aspect-square overflow-hidden border-b border-slate-100 bg-white">
+        <FotoProducto src={producto.imagen} className="transition-transform duration-500 ease-soft group-hover:scale-105" />
+        {producto.destacado && (
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
+            <svg className="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            {TIENDA.destacado}
+          </span>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-arbell-blue">{producto.categoria}</p>
+        <Titulo className="mt-1 line-clamp-2 text-sm sm:text-[15px] font-bold leading-snug text-slate-800">
+          <Link to={url} className="rounded-sm transition-colors duration-200 hover:text-arbell-blue">
+            {producto.nombre}
+          </Link>
+        </Titulo>
+
+        <div className="mt-auto pt-2">
+          <p className="text-lg sm:text-xl font-black tracking-tight text-arbell-navy">{formatPrecio(producto.precio)}</p>
+          <NotaPrecio className="mt-0.5" />
+
+          {conVariantes ? (
+            <Link to={url} className={`${BOTON} border-arbell-blue/30 text-arbell-blue hover:border-arbell-blue hover:bg-arbell-light`}>
+              {TIENDA.elegirOpcion}
+              <Icono nombre="flecha" className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                agregar(producto)
+                setAgregado(true)
+              }}
+              className={agregado ? `${BOTON} border-transparent bg-emerald-500 text-white` : BOTON_AZUL}
+            >
+              {agregado ? (
+                <span key="ok" className="inline-flex items-center gap-1.5 animate-check-in">
+                  <Icono nombre="check" className="w-4 h-4" strokeWidth={2.5} />
+                  {TIENDA.agregado}
+                </span>
+              ) : (
+                <>
+                  <Icono nombre="bolsa" className="w-4 h-4" />
+                  {TIENDA.agregar}
+                </>
+              )}
+            </button>
+          )}
+          <span className="sr-only" aria-live="polite">
+            {agregado ? `${producto.nombre}: agregado al carrito` : ''}
+          </span>
+        </div>
+      </div>
+    </article>
+  )
+}

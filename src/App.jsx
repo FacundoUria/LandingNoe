@@ -1,36 +1,46 @@
-import PromoBar from './components/PromoBar.jsx'
-import Header from './components/Header.jsx'
-import Hero from './components/Hero.jsx'
-import LeadForm from './components/LeadForm.jsx'
-import Evento from './components/Evento.jsx'
-import WhyChooseUs from './components/WhyChooseUs.jsx'
-import HowToStart from './components/HowToStart.jsx'
-import AboutUs from './components/AboutUs.jsx'
-import ProductCategories from './components/ProductCategories.jsx'
-import Faq from './components/Faq.jsx'
-import SocialSection from './components/SocialSection.jsx'
-import Footer from './components/Footer.jsx'
-import WhatsAppFloat from './components/WhatsAppFloat.jsx'
-import { SHOW_PRODUCTOS } from './config.js'
+import { lazy, useEffect, useRef } from 'react'
+import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import CarritoProvider from './context/CarritoProvider.jsx'
+import CarritoPanel from './components/tienda/CarritoPanel.jsx'
+import TiendaLayout from './components/tienda/TiendaLayout.jsx'
+import Landing from './pages/Landing.jsx'
+
+// Las páginas de la tienda van en archivos aparte: la landing no las descarga
+const Tienda = lazy(() => import('./pages/Tienda.jsx'))
+const Producto = lazy(() => import('./pages/Producto.jsx'))
+const NoEncontrado = lazy(() => import('./pages/NoEncontrado.jsx'))
+
+// Al cambiar de página se vuelve arriba (no con "atrás"/"adelante" ni al ir a una sección "/#...")
+function ScrollArriba() {
+  const { pathname, hash } = useLocation()
+  const tipo = useNavigationType()
+  const anterior = useRef(pathname)
+
+  useEffect(() => {
+    if (anterior.current === pathname) return
+    anterior.current = pathname
+    if (tipo !== 'POP' && !hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname, hash, tipo])
+
+  return null
+}
 
 export default function App() {
   return (
-    <div className="bg-white text-slate-800 font-sans min-h-screen antialiased selection:bg-arbell-blue selection:text-white">
-      <PromoBar />
-      <Header />
-      <main>
-        <Hero />
-        <LeadForm />
-        <Evento />
-        <WhyChooseUs />
-        <HowToStart />
-        <AboutUs />
-        {SHOW_PRODUCTOS && <ProductCategories />}
-        <Faq />
-        <SocialSection />
-      </main>
-      <Footer />
-      <WhatsAppFloat />
-    </div>
+    // useTransitions={false}: la URL se actualiza al instante (el buscador de la tienda escribe en ?buscar=)
+    <BrowserRouter useTransitions={false}>
+      <CarritoProvider>
+        <ScrollArriba />
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route element={<TiendaLayout />}>
+            <Route path="/tienda" element={<Tienda />} />
+            <Route path="/producto/:slug" element={<Producto />} />
+            <Route path="*" element={<NoEncontrado />} />
+          </Route>
+        </Routes>
+        <CarritoPanel />
+      </CarritoProvider>
+    </BrowserRouter>
   )
 }

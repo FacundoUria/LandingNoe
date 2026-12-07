@@ -1,0 +1,230 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { whatsappUrl } from '../config.js'
+import { TIENDA } from '../content.js'
+import Doodle from '../components/Doodle.jsx'
+import { WhatsAppIcon } from '../components/icons.jsx'
+import Cantidad from '../components/tienda/Cantidad.jsx'
+import FotoProducto from '../components/tienda/FotoProducto.jsx'
+import Icono from '../components/tienda/Icono.jsx'
+import NotaPrecio from '../components/tienda/NotaPrecio.jsx'
+import ProductCard from '../components/tienda/ProductCard.jsx'
+import { useCarrito } from '../context/carrito.js'
+import { useProducto, useProductos } from '../hooks/useCatalogo.js'
+import { recortar, useSeo } from '../hooks/useSeo.js'
+import { formatPrecio } from '../lib/texto.js'
+import NoEncontrado from './NoEncontrado.jsx'
+
+const { producto: P } = TIENDA
+
+export default function Producto() {
+  const { slug } = useParams()
+  const producto = useProducto(slug)
+  if (!producto) return <NoEncontrado tipo="producto" />
+  // key: al pasar a otro producto (relacionados) se reinician la variante y la cantidad
+  return <Detalle key={producto.slug} producto={producto} />
+}
+
+function Migas({ producto }) {
+  return (
+    <nav aria-label="Migas de pan" className="text-sm text-slate-500">
+      <ol className="flex flex-wrap items-center gap-1.5">
+        <li>
+          <Link to="/tienda" className="link-underline rounded-sm hover:text-arbell-blue">
+            {TIENDA.seo.titulo}
+          </Link>
+        </li>
+        {producto.categoria && (
+          <>
+            <li aria-hidden="true" className="text-slate-300">
+              /
+            </li>
+            <li>
+              <Link to={`/tienda?cat=${producto.categoriaSlug}`} className="link-underline rounded-sm hover:text-arbell-blue">
+                {producto.categoria}
+              </Link>
+            </li>
+          </>
+        )}
+      </ol>
+    </nav>
+  )
+}
+
+function SinStock({ producto }) {
+  return (
+    <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+      <p className="flex items-center gap-2 text-lg font-black text-arbell-navy">
+        <Doodle type="spiral" className="w-7 h-7 shrink-0 text-amber-500" />
+        {P.sinStock}
+      </p>
+      <p className="mt-1 text-sm text-slate-700">{P.sinStockTexto}</p>
+      <a
+        href={whatsappUrl(`¡Hola! Quería consultar por ${producto.nombre}, que figura sin stock en la tienda.`)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-95"
+      >
+        <WhatsAppIcon className="w-5 h-5" />
+        {P.sinStockBoton}
+      </a>
+    </div>
+  )
+}
+
+function Detalle({ producto }) {
+  const { agregar } = useCarrito()
+  const todos = useProductos()
+  const [variante, setVariante] = useState(null)
+  const [cantidad, setCantidad] = useState(1)
+  const [faltaVariante, setFaltaVariante] = useState(false)
+  const tieneVariantes = producto.variantes.length > 0
+
+  useSeo({
+    titulo: producto.nombre,
+    descripcion: producto.stock
+      ? recortar(producto.descripcion || `${producto.nombre} en la tienda de Distribuidora Bellissima. Pedilo por WhatsApp.`)
+      : `${producto.nombre}: sin stock por ahora. Consultanos por WhatsApp.`,
+  })
+
+  // Relacionados: otros de la misma categoría con stock
+  const relacionados = todos.filter((p) => p.categoriaSlug === producto.categoriaSlug && p.slug !== producto.slug).slice(0, 4)
+
+  const agregarAlCarrito = () => {
+    if (tieneVariantes && !variante) {
+      setFaltaVariante(true)
+      document.getElementById('variantes')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    agregar(producto, variante, cantidad, { abrirPanel: true })
+  }
+
+  const consulta = whatsappUrl(`¡Hola! Tengo una consulta sobre ${producto.nombre}${variante ? ` (${variante})` : ''}.`)
+
+  return (
+    <div className="page-container pt-5 pb-4 lg:pt-8">
+      <Migas producto={producto} />
+
+      <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
+        <div className="md:sticky md:top-24 md:self-start animate-photo-in">
+          <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
+            <FotoProducto src={producto.imagen} alt={producto.nombre} className={producto.stock ? '' : 'opacity-60 grayscale'} />
+            {producto.destacado && producto.stock && (
+              <span className="absolute left-3 top-3 rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
+                ★ {TIENDA.destacado}
+              </span>
+            )}
+            {!producto.stock && (
+              <span className="absolute left-3 top-3 rounded-full bg-arbell-navy px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm">
+                {P.sinStock}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="animate-fade-up [animation-delay:120ms]">
+          {producto.categoria && (
+            <p className="text-xs font-bold uppercase tracking-wider text-arbell-blue">{producto.categoria}</p>
+          )}
+          <h1 className="mt-1 text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight text-arbell-navy text-balance">
+            {producto.nombre}
+          </h1>
+
+          {producto.stock ? (
+            <>
+              <p className="mt-3 text-3xl font-black tracking-tight text-arbell-navy">{formatPrecio(producto.precio)}</p>
+              <NotaPrecio className="mt-0.5 text-xs" />
+
+              {producto.descripcion && (
+                <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{producto.descripcion}</p>
+              )}
+
+              {tieneVariantes && (
+                <fieldset id="variantes" className="mt-6 scroll-mt-24">
+                  <legend className="text-sm font-bold text-slate-800">{P.elegirOpcion}</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {producto.variantes.map((v) => (
+                      <label
+                        key={v}
+                        className="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition duration-200 hover:border-arbell-blue/50 hover:text-arbell-blue has-checked:border-arbell-blue has-checked:bg-arbell-blue has-checked:text-white has-checked:shadow-sm has-checked:shadow-arbell-blue/25 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-arbell-blue"
+                      >
+                        <input
+                          type="radio"
+                          name="variante"
+                          value={v}
+                          checked={variante === v}
+                          onChange={() => {
+                            setVariante(v)
+                            setFaltaVariante(false)
+                          }}
+                          className="sr-only"
+                        />
+                        {v}
+                      </label>
+                    ))}
+                  </div>
+                  {faltaVariante && (
+                    <p role="alert" className="mt-2 text-sm font-semibold text-red-600 animate-shake">
+                      {P.faltaOpcion}
+                    </p>
+                  )}
+                </fieldset>
+              )}
+
+              <div className="mt-6 flex items-center gap-3">
+                <Cantidad valor={cantidad} onChange={setCantidad} etiqueta={P.cantidad} />
+                <button
+                  type="button"
+                  onClick={agregarAlCarrito}
+                  className="group relative flex-1 inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-arbell-blue px-3 sm:px-4 py-3.5 text-[13px] sm:text-sm font-extrabold uppercase tracking-wide sm:tracking-wider text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] hover:shadow-xl hover:shadow-arbell-blue/40 active:scale-95"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-linear-to-r from-transparent via-white/25 to-transparent animate-shine"
+                  />
+                  <Icono nombre="bolsa" className="relative hidden sm:block w-5 h-5" />
+                  <span className="relative">{P.agregar}</span>
+                </button>
+              </div>
+
+              <a
+                href={consulta}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                <span className="link-underline">{P.consulta}</span>
+              </a>
+            </>
+          ) : (
+            <>
+              <SinStock producto={producto} />
+              {producto.descripcion && (
+                <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{producto.descripcion}</p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {relacionados.length > 0 && (
+        <section aria-labelledby="relacionados" className="mt-14 lg:mt-20">
+          <div className="flex items-center gap-2">
+            <h2 id="relacionados" className="text-xl sm:text-2xl font-black tracking-tight text-arbell-navy">
+              {P.relacionados} {producto.categoria}
+            </h2>
+            <Doodle type="sparkle" className="w-6 h-6 text-amber-400" />
+          </div>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {relacionados.map((p) => (
+              <li key={p.slug}>
+                <ProductCard producto={p} Titulo="h3" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}

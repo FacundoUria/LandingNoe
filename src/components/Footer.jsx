@@ -1,18 +1,27 @@
+import { Link, useLocation } from 'react-router'
 import { CATALOGO_URL, SECTION_IDS, STORE_URL, whatsappUrl } from '../config.js'
 import { FOOTER, NAV } from '../content.js'
 import Wave from './Wave.jsx'
 
 const EXTERNAL = { rel: 'noopener noreferrer', target: '_blank' }
 
+// Las secciones son anclas en la landing; desde la tienda llevan a "/#seccion"
 const LINKS = [
   { label: FOOTER.links.tienda, href: STORE_URL, ...EXTERNAL },
   CATALOGO_URL && { label: FOOTER.links.catalogo, href: CATALOGO_URL, ...EXTERNAL },
-  { label: NAV.quienesSomos, href: `#${SECTION_IDS.quienesSomos}` },
-  { label: NAV.preguntasFrecuentes, href: `#${SECTION_IDS.preguntasFrecuentes}` },
+  { label: NAV.quienesSomos, section: SECTION_IDS.quienesSomos },
+  { label: NAV.preguntasFrecuentes, section: SECTION_IDS.preguntasFrecuentes },
   { label: FOOTER.links.contacto, href: whatsappUrl(), ...EXTERNAL },
 ].filter(Boolean)
 
+function FooterLink({ section, onLanding, ...props }) {
+  if (section && !onLanding) return <Link to={`/#${section}`} {...props} />
+  return section ? <a href={`#${section}`} {...props} /> : <a {...props} />
+}
+
 export default function Footer() {
+  const onLanding = useLocation().pathname === '/'
+
   return (
     <footer className="relative mt-16 lg:mt-24 bg-arbell-navy pt-12 pb-20 lg:pt-16 text-center text-white/70">
       {/* Onda arriba: transición desde el blanco */}
@@ -38,9 +47,13 @@ export default function Footer() {
               {LINKS.map(({ label, ...linkProps }, index) => (
                 <li key={label} className="flex items-center gap-2">
                   {index > 0 && <span aria-hidden="true" className="text-white/30">·</span>}
-                  <a className="link-underline rounded-sm hover:text-white focus-visible:outline-white" {...linkProps}>
+                  <FooterLink
+                    className="link-underline rounded-sm hover:text-white focus-visible:outline-white"
+                    onLanding={onLanding}
+                    {...linkProps}
+                  >
                     {label}
-                  </a>
+                  </FooterLink>
                 </li>
               ))}
             </ul>
