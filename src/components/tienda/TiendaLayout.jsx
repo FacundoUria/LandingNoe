@@ -11,10 +11,10 @@ function Cargando() {
   return (
     <div className="page-container min-h-[70vh] py-10" aria-busy="true">
       <p className="sr-only">Cargando…</p>
-      <div className="h-9 w-48 rounded-xl bg-slate-100 animate-pulse" />
+      <div className="h-9 w-48 rounded-xl esqueleto" />
       <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="aspect-[3/4] rounded-2xl bg-slate-100 animate-pulse" />
+          <div key={i} className="aspect-[3/4] rounded-2xl esqueleto" />
         ))}
       </div>
     </div>

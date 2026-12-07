@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import { getProductos } from '../services/productos.js'
 import { CarritoContext, claveLinea } from './carrito.js'
 
@@ -98,6 +99,16 @@ export default function CarritoProvider({ children }) {
 
   const abrir = useCallback(() => setAbierto(true), [])
   const cerrar = useCallback(() => setAbierto(false), [])
+
+  // El panel se cierra al cambiar de página (también con "atrás"). Va acá y no en el panel: el panel se
+  // monta recién la primera vez que se abre, y ahí no tiene que cerrarse solo.
+  const { pathname } = useLocation()
+  const rutaAnterior = useRef(pathname)
+  useEffect(() => {
+    if (rutaAnterior.current === pathname) return
+    rutaAnterior.current = pathname
+    cerrar()
+  }, [pathname, cerrar])
   const agregar = useCallback((producto, variante = null, cantidad = 1, { abrirPanel = false } = {}) => {
     dispatch({ tipo: 'agregar', producto, variante, cantidad })
     if (abrirPanel) setAbierto(true)

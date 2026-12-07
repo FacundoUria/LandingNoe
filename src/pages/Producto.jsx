@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { whatsappUrl } from '../config.js'
 import { TIENDA } from '../content.js'
 import Doodle from '../components/Doodle.jsx'
 import { WhatsAppIcon } from '../components/icons.jsx'
+import { precargarCarritoPanel } from '../components/tienda/cargarCarritoPanel.js'
 import Cantidad from '../components/tienda/Cantidad.jsx'
 import FotoProducto from '../components/tienda/FotoProducto.jsx'
 import Icono from '../components/tienda/Icono.jsx'
@@ -13,7 +14,9 @@ import { useCarrito } from '../context/carrito.js'
 import { useProducto, useProductos } from '../hooks/useCatalogo.js'
 import { useSacudida } from '../hooks/useSacudida.js'
 import { recortar, useSeo } from '../hooks/useSeo.js'
+import { volarAlCarrito } from '../lib/vueloAlCarrito.js'
 import { formatPrecio } from '../lib/texto.js'
+import Pop from '../components/Pop.jsx'
 import Roll from '../components/Roll.jsx'
 import NoEncontrado from './NoEncontrado.jsx'
 
@@ -83,6 +86,9 @@ function Detalle({ producto }) {
   const [faltaVariante, setFaltaVariante] = useState(0)
   const avisoRef = useRef(null)
   useSacudida(avisoRef, faltaVariante)
+  const fotoRef = useRef(null)
+  const botonRef = useRef(null)
+  const [agregado, setAgregado] = useState(false)
   const tieneVariantes = producto.variantes.length > 0
 
   useSeo({
@@ -95,13 +101,31 @@ function Detalle({ producto }) {
   // Relacionados: otros de la misma categoría con stock
   const relacionados = todos.filter((p) => p.categoriaSlug === producto.categoriaSlug && p.slug !== producto.slug).slice(0, 4)
 
+  // El panel del carrito se baja apenas entra la página: al agregar ya está listo para abrirse
+  useEffect(() => {
+    precargarCarritoPanel()
+  }, [])
+
+  useEffect(() => {
+    if (!agregado) return
+    const timer = setTimeout(() => setAgregado(false), 1800)
+    return () => clearTimeout(timer)
+  }, [agregado])
+
+  // Vuela desde la foto (o desde el botón, si la foto ya quedó fuera de la pantalla) y, cuando aterriza en
+  // la bolsa, el producto entra al carrito y se abre el panel
   const agregarAlCarrito = () => {
     if (tieneVariantes && !variante) {
       setFaltaVariante((n) => n + 1)
       document.getElementById('variantes')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-    agregar(producto, variante, cantidad, { abrirPanel: true })
+    setAgregado(true)
+    const foto = fotoRef.current?.getBoundingClientRect()
+    const fotoALaVista = foto && foto.top + foto.height / 2 > 0 && foto.top + foto.height / 2 < window.innerHeight
+    volarAlCarrito(fotoALaVista ? fotoRef.current : botonRef.current, producto.imagen).then(() =>
+      agregar(producto, variante, cantidad, { abrirPanel: true }),
+    )
   }
 
   const consulta = whatsappUrl(`¡Hola! Tengo una consulta sobre ${producto.nombre}${variante ? ` (${variante})` : ''}.`)
@@ -112,7 +136,7 @@ function Detalle({ producto }) {
 
       <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
         <div className="md:sticky md:top-24 md:self-start animate-photo-in">
-          <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
+          <div ref={fotoRef} className="relative aspect-square overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
             <FotoProducto carga="prioridad" src={producto.imagen} alt={producto.nombre} className={producto.stock ? '' : 'opacity-60 grayscale'} />
             {producto.destacado && producto.stock && (
               <span className="absolute left-3 top-3 rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
@@ -179,12 +203,22 @@ function Detalle({ producto }) {
               <div className="mt-6 flex items-center gap-3">
                 <Cantidad valor={cantidad} onChange={setCantidad} etiqueta={P.cantidad} />
                 <button
+                  ref={botonRef}
                   type="button"
                   onClick={agregarAlCarrito}
-                  className="group relative flex-1 inline-flex items-center justify-center gap-2 overflow-hidden brillo-hover rounded-xl bg-arbell-blue px-3 sm:px-4 py-3.5 text-[13px] sm:text-sm font-extrabold uppercase tracking-wide sm:tracking-wider text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] hover:shadow-xl hover:shadow-arbell-blue/40 active:scale-[0.96]"
+                  className={`group relative flex-1 inline-flex items-center justify-center gap-2 overflow-hidden brillo-hover rounded-xl px-3 sm:px-4 py-3.5 text-[13px] sm:text-sm font-extrabold uppercase tracking-wide sm:tracking-wider text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.96] ${agregado ? 'bg-emerald-500 shadow-emerald-500/25' : 'bg-arbell-blue shadow-arbell-blue/25 hover:bg-[#006bb4] hover:shadow-arbell-blue/40'}`}
                 >
-                  <Icono nombre="bolsa" className="relative hidden sm:block w-5 h-5" />
-                  <Roll>{P.agregar}</Roll>
+                  {agregado ? (
+                    <Pop key="ok" className="inline-flex items-center gap-2">
+                      <Icono nombre="check" className="w-5 h-5" strokeWidth={2.5} />
+                      {TIENDA.agregado}
+                    </Pop>
+                  ) : (
+                    <>
+                      <Icono nombre="bolsa" className="relative hidden sm:block w-5 h-5" />
+                      <Roll>{P.agregar}</Roll>
+                    </>
+                  )}
                 </button>
               </div>
 

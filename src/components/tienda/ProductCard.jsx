@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCarrito } from '../../context/carrito.js'
 import { TIENDA } from '../../content.js'
+import { useTarjeta3D } from '../../hooks/useTarjeta3D.js'
 import { formatPrecio } from '../../lib/texto.js'
+import { volarAlCarrito } from '../../lib/vueloAlCarrito.js'
 import Pop from '../Pop.jsx'
 import FotoProducto from './FotoProducto.jsx'
 import Icono from './Icono.jsx'
@@ -16,7 +18,16 @@ const BOTON_AZUL = `${BOTON} border-transparent bg-arbell-blue text-white shadow
 export default function ProductCard({ producto, Titulo = 'h2' }) {
   const { agregar } = useCarrito()
   const [agregado, setAgregado] = useState(false)
+  const tarjetaRef = useRef(null)
+  const fotoRef = useRef(null)
   const url = `/producto/${producto.slug}`
+  useTarjeta3D(tarjetaRef)
+
+  // "¡Agregado!" al instante; el producto entra al carrito cuando la foto aterriza en la bolsa
+  function agregarConVuelo() {
+    setAgregado(true)
+    volarAlCarrito(fotoRef.current, producto.imagen).then(() => agregar(producto))
+  }
   // Con variantes, la opción se elige en la página del producto
   const conVariantes = producto.variantes.length > 0
 
@@ -27,9 +38,23 @@ export default function ProductCard({ producto, Titulo = 'h2' }) {
   }, [agregado])
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 ease-soft hover:-translate-y-1 hover:shadow-lg hover:shadow-arbell-blue/10">
-      <Link to={url} tabIndex={-1} aria-hidden="true" className="relative block aspect-square overflow-hidden border-b border-slate-100 bg-white">
-        <FotoProducto src={producto.imagen} className="transition-transform duration-500 ease-soft group-hover:scale-105" />
+    <article
+      ref={tarjetaRef}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 ease-soft hover:-translate-y-1 hover:shadow-lg hover:shadow-arbell-blue/10"
+    >
+      {/* Brillo que sigue al mouse (useTarjeta3D) */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[radial-gradient(circle_at_var(--brillo-x,50%)_var(--brillo-y,0%),rgb(255_255_255/0.45),transparent_55%)]"
+      />
+      <Link
+        ref={fotoRef}
+        to={url}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="relative block aspect-square overflow-hidden border-b border-slate-100 bg-white"
+      >
+        <FotoProducto src={producto.imagen} className="group-hover:scale-105" />
         {producto.destacado && (
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
             <svg className="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -60,10 +85,7 @@ export default function ProductCard({ producto, Titulo = 'h2' }) {
           ) : (
             <button
               type="button"
-              onClick={() => {
-                agregar(producto)
-                setAgregado(true)
-              }}
+              onClick={agregarConVuelo}
               className={agregado ? `${BOTON} border-transparent bg-emerald-500 text-white` : BOTON_AZUL}
             >
               {agregado ? (

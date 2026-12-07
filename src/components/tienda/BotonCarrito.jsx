@@ -3,9 +3,11 @@ import { animate } from 'motion/mini'
 import { useCarrito } from '../../context/carrito.js'
 import { menosMovimiento } from '../../lib/movimiento.js'
 import { plural } from '../../lib/texto.js'
+import { precargarCarritoPanel } from './cargarCarritoPanel.js'
 import Icono from './Icono.jsx'
 
-// Botón del header que abre el panel del carrito, con la cantidad de unidades
+// Botón del header que abre el panel del carrito, con la cantidad de unidades. Es el destino del vuelo al
+// carrito (data-carrito-destino); el número salta cuando aterriza el producto.
 export default function BotonCarrito() {
   const { cantidadTotal, abrir } = useCarrito()
   const numeroRef = useRef(null)
@@ -24,10 +26,20 @@ export default function BotonCarrito() {
     return () => animacion.stop()
   }, [cantidadTotal])
 
+  // Con el navegador libre se baja el panel, para que abra sin espera
+  useEffect(() => {
+    if (!('requestIdleCallback' in window)) return
+    const id = requestIdleCallback(precargarCarritoPanel, { timeout: 4000 })
+    return () => cancelIdleCallback(id)
+  }, [])
+
   return (
     <button
       type="button"
       onClick={abrir}
+      onPointerEnter={precargarCarritoPanel}
+      onFocus={precargarCarritoPanel}
+      data-carrito-destino
       aria-haspopup="dialog"
       aria-label={cantidadTotal ? `Abrir carrito (${plural(cantidadTotal, 'unidad', 'unidades')})` : 'Abrir carrito'}
       className="relative flex items-center justify-center w-10 h-10 rounded-full text-slate-700 transition duration-200 hover:bg-slate-100 hover:text-arbell-blue active:bg-slate-200 active:scale-90"

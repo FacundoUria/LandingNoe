@@ -214,8 +214,8 @@ body {
 
 /* Movimiento reducido = MENOS movimiento, no cero (muchas personas lo tienen activado sin saberlo: Windows,
    ahorro de batería). Se mantienen los fundidos, los hovers y las transiciones cortas (menú, carrito).
-   Lo de motion lo resuelve <MotionConfig reducedMotion="user"> (sin desplazamientos ni escalas). Acá: lo
-   que es CSS. Nada de reglas globales que apaguen todas las transiciones. */
+   Lo de motion lo resuelven sus helpers con menosMovimiento() (src/lib/movimiento.js: solo fundidos).
+   Acá: lo que es CSS. Nada de reglas globales que apaguen todas las transiciones. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -235,8 +235,7 @@ body {
   .animate-shine,
   .animate-twinkle,
   .animate-wiggle,
-  .animate-ping,
-  .animate-pulse {
+  .animate-ping {
     animation: none;
   }
 
@@ -321,6 +320,35 @@ body {
     :is(a, button):hover > & > span,
     :is(a, button):hover > * > & > span {
       translate: 0 -100%;
+    }
+  }
+}
+
+/* Esqueleto de carga: bloque gris con un brillo que lo cruza cada 1,4 s. Con movimiento reducido, quieto. */
+@keyframes esqueleto {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@utility esqueleto {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-slate-100);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+    transform: translateX(-100%);
+    animation: esqueleto 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+      opacity: 0;
     }
   }
 }
