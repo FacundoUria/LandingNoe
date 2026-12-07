@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { POR_QUE_ELEGIRNOS } from '../content.js'
+import { usePausaFueraDePantalla } from '../hooks/usePausaFueraDePantalla.js'
 import { useReveal } from '../hooks/useReveal.js'
 import Doodle from './Doodle.jsx'
 import Reveal from './Reveal.jsx'
@@ -55,6 +56,9 @@ export default function WhyChooseUs() {
   const panelColRef = useRef(null)
   const arrowRef = useRef(null)
   const swipeStart = useRef(null)
+  // Fuera de pantalla, los destellos y la barra del autoplay quedan en pausa
+  const sectionRef = useRef(null)
+  usePausaFueraDePantalla(sectionRef)
 
   const running = autoplay && selectorVisible && !hovered
 
@@ -127,6 +131,7 @@ export default function WhyChooseUs() {
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="por-que-titulo"
       className="relative overflow-hidden bg-white pt-12 pb-16 lg:pt-20 lg:pb-24"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}

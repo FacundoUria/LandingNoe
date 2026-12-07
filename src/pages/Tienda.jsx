@@ -9,6 +9,7 @@ import Icono from '../components/tienda/Icono.jsx'
 import MasProductos from '../components/tienda/MasProductos.jsx'
 import ProductCard from '../components/tienda/ProductCard.jsx'
 import { useCategorias, useProductos } from '../hooks/useCatalogo.js'
+import { usePausaFueraDePantalla } from '../hooks/usePausaFueraDePantalla.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { coincideBusqueda, plural } from '../lib/texto.js'
 
@@ -30,8 +31,12 @@ const libres = (n, columnas) => (columnas - (n % columnas)) % columnas
 const espacioFinal = (n) => `${SPAN_MOBILE[libres(n, 2)]} ${SPAN_MD[libres(n, 3)]} ${SPAN_LG[libres(n, 4)]}`
 
 function Encabezado() {
+  // Fuera de pantalla, los círculos y el destello quedan en pausa
+  const ref = useRef(null)
+  usePausaFueraDePantalla(ref)
+
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-[#004b8d] via-[#0063ad] to-arbell-blue text-white">
+    <section ref={ref} className="relative overflow-hidden bg-linear-to-b from-[#004b8d] via-[#0063ad] to-arbell-blue text-white">
       <div aria-hidden="true" className="pointer-events-none">
         <div className="absolute -right-16 -top-20 w-64 h-64 lg:w-96 lg:h-96 rounded-full bg-white/10 blur-2xl animate-float-slow will-change-transform" />
         <div className="absolute -left-12 top-24 w-48 h-48 rounded-full bg-sky-300/15 blur-xl animate-float-slower will-change-transform" />

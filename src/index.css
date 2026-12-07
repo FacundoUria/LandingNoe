@@ -16,9 +16,13 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Entradas: se escalonan con [animation-delay:...] */
+  /* Entradas de la PRIMERA PANTALLA (hero, formulario, encabezado de la tienda, producto): en CSS para no
+     esperar a las funciones de motion, que bajan después del load. Lo de más abajo entra con motion.
+     Se escalonan con [animation-delay:...] */
   --animate-fade-up: fade-up 600ms var(--ease-soft) backwards;
   --animate-photo-in: photo-in 1000ms var(--ease-soft) backwards;
+  /* Solo fundido: lo usan las entradas de arriba con movimiento reducido */
+  --animate-fade-in: fade-in 600ms ease-out backwards;
   /* Check verde de campo válido */
   --animate-check-in: check-in 300ms var(--ease-spring) backwards;
   /* Campo con error al intentar enviar */
@@ -56,6 +60,12 @@
     from {
       opacity: 0;
       transform: translateY(16px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
     }
   }
 
@@ -280,17 +290,56 @@ body {
   }
 }
 
-/* Sin animaciones ni transiciones para quien pidió movimiento reducido */
+/* Sección fuera de pantalla o pestaña oculta (usePausaFueraDePantalla): sus animaciones CSS quedan en pausa
+   (no repintan ni recalculan estilos en cada frame mientras nadie las ve) */
+[data-pausa],
+[data-pausa] *,
+[data-pausa]::before,
+[data-pausa]::after,
+[data-pausa] *::before,
+[data-pausa] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Movimiento reducido = MENOS movimiento, no cero (muchas personas lo tienen activado sin saberlo: Windows,
+   ahorro de batería). Se mantienen los fundidos, los hovers y las transiciones cortas (menú, carrito).
+   Lo de motion lo resuelve <MotionConfig reducedMotion="user"> (sin desplazamientos ni escalas). Acá: lo
+   que es CSS. Nada de reglas globales que apaguen todas las transiciones. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Entradas de la primera pantalla: solo fundido, sin desplazamiento */
+  .animate-fade-up,
+  .animate-photo-in,
+  .animate-note-in,
+  .animate-check-in,
+  .animate-bubble-in,
+  .animate-fan-in,
+  .animate-light-on {
+    animation-name: fade-in;
+  }
+
+  /* Loops que se mueven solos: quietos */
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-float-y,
+  .animate-shine,
+  .animate-twinkle,
+  .animate-wiggle,
+  .animate-ping,
+  .animate-pulse,
+  .animate-shake {
+    animation: none;
+  }
+
+  /* Trazos a mano: ya dibujados */
+  .animate-draw,
+  .animate-draw-oval,
+  [class*='animate-redraw'] {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 
   .reveal {

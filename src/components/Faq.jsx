@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { SECTION_IDS, whatsappUrl } from '../config.js'
 import { PREGUNTAS_FRECUENTES } from '../content.js'
+import { usePausaFueraDePantalla } from '../hooks/usePausaFueraDePantalla.js'
 import { WhatsAppIcon } from './icons.jsx'
 import Doodle from './Doodle.jsx'
 import FaqChat from './FaqChat.jsx'
@@ -11,9 +12,13 @@ import Reveal from './Reveal.jsx'
 export default function Faq() {
   const { preguntas } = PREGUNTAS_FRECUENTES
   const [listOpen, setListOpen] = useState(false)
+  // Fuera de pantalla, la flotación del chat, el destello y los puntos "escribiendo…" quedan en pausa
+  const ref = useRef(null)
+  usePausaFueraDePantalla(ref)
 
   return (
     <section
+      ref={ref}
       id={SECTION_IDS.preguntasFrecuentes}
       aria-labelledby="faq-titulo"
       className="relative isolate mt-6 lg:mt-10 py-20 lg:py-28 bg-[linear-gradient(to_bottom,var(--color-white)_0%,var(--color-sky-50)_22%,var(--color-sky-50)_78%,var(--color-white)_100%)] scroll-mt-16"

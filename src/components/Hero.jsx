@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { HERO_IMAGE, SECTION_IDS } from '../config.js'
 import { HERO } from '../content.js'
+import { usePausaFueraDePantalla } from '../hooks/usePausaFueraDePantalla.js'
 import Doodle from './Doodle.jsx'
 import HandUnderline from './HandUnderline.jsx'
 import TeamFaces from './TeamFaces.jsx'
@@ -96,8 +98,12 @@ function HeroArch() {
 }
 
 export default function Hero() {
+  // Fuera de pantalla, sus loops (círculos, flotación de la foto, destello, brillo del botón) quedan en pausa
+  const ref = useRef(null)
+  usePausaFueraDePantalla(ref)
+
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-[#004b8d] via-[#0063ad] to-arbell-blue text-white">
+    <section ref={ref} className="relative overflow-hidden bg-linear-to-b from-[#004b8d] via-[#0063ad] to-arbell-blue text-white">
       <div aria-hidden="true" className="pointer-events-none">
         <div className="absolute -right-16 -top-20 w-64 h-64 lg:w-96 lg:h-96 rounded-full bg-white/10 blur-2xl animate-float-slow will-change-transform" />
         <div className="absolute -left-12 top-40 w-48 h-48 lg:w-72 lg:h-72 rounded-full bg-sky-300/15 blur-xl animate-float-slower will-change-transform" />
