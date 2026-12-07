@@ -25,9 +25,13 @@ function normalizar(p) {
   }
 }
 
+// Los productos de muestra (ejemplo: true) solo existen en desarrollo: en el sitio publicado (build de
+// producción) no aparecen en la tienda, su página da "no encontrado" y se sacan de los carritos guardados.
+const mostrarEjemplos = !import.meta.env.PROD
+
 async function leerTodos() {
   const { PRODUCTOS } = await import('../data/productos.js')
-  return PRODUCTOS.map(normalizar)
+  return PRODUCTOS.filter((p) => mostrarEjemplos || p.ejemplo !== true).map(normalizar)
 }
 
 /**

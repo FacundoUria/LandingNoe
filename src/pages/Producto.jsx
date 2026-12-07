@@ -108,7 +108,7 @@ function Detalle({ producto }) {
       <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
         <div className="md:sticky md:top-24 md:self-start animate-photo-in">
           <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-            <FotoProducto src={producto.imagen} alt={producto.nombre} className={producto.stock ? '' : 'opacity-60 grayscale'} />
+            <FotoProducto carga="prioridad" src={producto.imagen} alt={producto.nombre} className={producto.stock ? '' : 'opacity-60 grayscale'} />
             {producto.destacado && producto.stock && (
               <span className="absolute left-3 top-3 rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
                 ★ {TIENDA.destacado}

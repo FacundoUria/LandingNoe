@@ -1,11 +1,12 @@
 import { useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { whatsappUrl } from '../config.js'
+import { STORE_URL, whatsappUrl } from '../config.js'
 import { TIENDA } from '../content.js'
 import Doodle from '../components/Doodle.jsx'
 import HandUnderline from '../components/HandUnderline.jsx'
 import { WhatsAppIcon } from '../components/icons.jsx'
 import Icono from '../components/tienda/Icono.jsx'
+import MasProductos from '../components/tienda/MasProductos.jsx'
 import ProductCard from '../components/tienda/ProductCard.jsx'
 import { useCategorias, useProductos } from '../hooks/useCatalogo.js'
 import { useSeo } from '../hooks/useSeo.js'
@@ -18,6 +19,15 @@ const PILDORA_INACTIVA = `${PILDORA} border-slate-200 bg-white text-slate-700 ho
 
 const BOTON_WHATSAPP =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-95'
+
+// Columnas que ocupa el bloque "¿No encontrás lo que buscás?" en la grilla (2 / 3 / 4 columnas):
+// los lugares libres de la última fila, o una fila entera si está completa. Clases escritas enteras
+// para que Tailwind las encuentre.
+const SPAN_MOBILE = ['col-span-2', 'col-span-1']
+const SPAN_MD = ['md:col-span-3', 'md:col-span-1', 'md:col-span-2']
+const SPAN_LG = ['lg:col-span-4', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3']
+const libres = (n, columnas) => (columnas - (n % columnas)) % columnas
+const espacioFinal = (n) => `${SPAN_MOBILE[libres(n, 2)]} ${SPAN_MD[libres(n, 3)]} ${SPAN_LG[libres(n, 4)]}`
 
 function Encabezado() {
   return (
@@ -96,6 +106,9 @@ export default function Tienda() {
     setParams(next, { replace: true })
   }
 
+  // Consulta por WhatsApp desde "¿No encontrás lo que buscás?": con lo buscado, si hay algo
+  const mensajeBusqueda = buscar.trim() ? `¡Hola! Estoy buscando: ${buscar.trim()}` : undefined
+
   const contador = [
     plural(resultados.length, 'producto', 'productos'),
     categoria && `en ${categoria.nombre}`,
@@ -113,11 +126,22 @@ export default function Tienda() {
           <div className="rounded-2xl border border-slate-100 bg-white px-6 py-12 text-center shadow-xl shadow-arbell-navy/10">
             <Doodle type="spiral" className="mx-auto w-14 h-14 text-arbell-blue/60" />
             <p className="mt-4 text-xl font-black text-arbell-navy">{TIENDA.vacia.titulo}</p>
-            <p className="mt-1 text-sm text-slate-600">{TIENDA.vacia.texto}</p>
-            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={`${BOTON_WHATSAPP} mt-6`}>
-              <WhatsAppIcon className="w-5 h-5" />
-              {TIENDA.producto.sinStockBoton}
-            </a>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">{TIENDA.vacia.texto}</p>
+            <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <a
+                href={STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-arbell-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-arbell-blue/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#006bb4] active:scale-95"
+              >
+                {TIENDA.vacia.catalogo}
+                <span className="sr-only">(se abre en otra pestaña)</span>
+              </a>
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={BOTON_WHATSAPP}>
+                <WhatsAppIcon className="w-5 h-5" />
+                {TIENDA.producto.sinStockBoton}
+              </a>
+            </div>
           </div>
         ) : (
           <>
@@ -209,16 +233,8 @@ export default function Tienda() {
                   >
                     {TIENDA.sinResultados.boton}
                   </Link>
-                  <a
-                    href={whatsappUrl(buscar.trim() ? `¡Hola! Estoy buscando: ${buscar.trim()}` : undefined)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
-                  >
-                    <WhatsAppIcon className="w-4 h-4" />
-                    <span className="link-underline">{TIENDA.sinResultados.consulta}</span>
-                  </a>
                 </div>
+                <MasProductos mensaje={mensajeBusqueda} className="mt-8 border-t border-slate-200 pt-6" />
               </div>
             ) : (
               <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
@@ -227,6 +243,14 @@ export default function Tienda() {
                     <ProductCard producto={producto} />
                   </li>
                 ))}
+                {/* Último lugar de la grilla: ocupa lo que queda libre en la última fila (con 1 producto,
+                    va al lado de la tarjeta); si la fila está completa, toma una fila entera */}
+                <li
+                  className={`animate-fade-up ${espacioFinal(resultados.length)}`}
+                  style={{ animationDelay: `${Math.min(resultados.length, 8) * 60}ms` }}
+                >
+                  <MasProductos enCaja mensaje={mensajeBusqueda} className="h-full min-h-40" />
+                </li>
               </ul>
             )}
           </>

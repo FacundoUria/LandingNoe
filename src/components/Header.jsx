@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { EVENTO, SECTION_IDS, STORE_URL } from '../config.js'
+import { EVENTO, SECTION_IDS } from '../config.js'
 import { NAV } from '../content.js'
 import { useCarrito } from '../context/carrito.js'
-import Doodle from './Doodle.jsx'
 import BotonCarrito from './tienda/BotonCarrito.jsx'
 
 // "Evento" solo mientras la sección está activa
@@ -115,8 +114,7 @@ export default function Header() {
     style: { transitionDelay: menuOpen ? `${80 + index * 60}ms` : '0ms' },
   })
 
-  // Panel mobile. Landing: secciones + Tienda (+ la tienda online de Arbell, abajo).
-  // Tienda: Inicio + Tienda + secciones de la landing.
+  // Panel mobile. Landing: secciones (+ Tienda destacada abajo). Tienda: Inicio + Tienda + secciones.
   const menuLinks = [
     ...(onLanding
       ? []
@@ -125,7 +123,6 @@ export default function Header() {
           { key: 'tienda', label: NAV.tienda, to: '/tienda', current: onStore },
         ]),
     ...SECTION_LINKS.map(({ id, label }) => (onLanding ? { key: id, label, href: `#${id}` } : { key: id, label, to: `/#${id}` })),
-    ...(onLanding ? [{ key: 'tienda', label: NAV.tienda, to: '/tienda' }] : []),
   ]
 
   const logoContent = (
@@ -170,18 +167,17 @@ export default function Header() {
                 {NAV.inicio}
               </Link>
             )}
-            <Link
-              to="/tienda"
-              aria-current={onStore ? 'page' : undefined}
-              className={`link-underline relative rounded-sm text-sm font-semibold hover:text-arbell-blue ${
-                onStore ? 'text-arbell-blue' : 'text-slate-600'
-              }`}
-            >
-              {NAV.tienda}
-              {onLanding && (
-                <Doodle type="sparkle" twinkle delay={600} strokeWidth={3} className="absolute -right-3.5 -top-2.5 w-3.5 h-3.5 text-amber-400" />
-              )}
-            </Link>
+            {!onLanding && (
+              <Link
+                to="/tienda"
+                aria-current={onStore ? 'page' : undefined}
+                className={`link-underline rounded-sm text-sm font-semibold hover:text-arbell-blue ${
+                  onStore ? 'text-arbell-blue' : 'text-slate-600'
+                }`}
+              >
+                {NAV.tienda}
+              </Link>
+            )}
             {SECTION_LINKS.map(({ id, label }) => {
               const active = activeId === id
               return (
@@ -198,11 +194,12 @@ export default function Header() {
                 </SectionLink>
               )
             })}
+            {/* En la landing, "Tienda" va como botón (en la tienda ya es un link más de la barra) */}
             {onLanding && (
-              <a className={`${STORE_BUTTON_CLASS} text-sm px-4 py-2`} href={STORE_URL} rel="noopener noreferrer" target="_blank">
-                {NAV.tiendaLargo}
+              <Link className={`${STORE_BUTTON_CLASS} text-sm px-4 py-2`} to="/tienda">
+                {NAV.tienda}
                 <StoreIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </a>
+              </Link>
             )}
             {showCart && (
               <span className="-ml-3">
@@ -214,10 +211,10 @@ export default function Header() {
           {/* Mobile y tablet */}
           <div className="flex items-center gap-1.5 lg:hidden">
             {onLanding && (
-              <a className={`${STORE_BUTTON_CLASS} text-xs px-3 py-1.5`} href={STORE_URL} rel="noopener noreferrer" target="_blank">
-                {NAV.tiendaCorto}
+              <Link className={`${STORE_BUTTON_CLASS} text-xs px-3 py-1.5`} to="/tienda">
+                {NAV.tienda}
                 <StoreIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </a>
+              </Link>
             )}
             {showCart && <BotonCarrito />}
             <button
@@ -284,16 +281,14 @@ export default function Header() {
             })}
             {onLanding && (
               <li {...menuItemClass(menuLinks.length)}>
-                <a
-                  href={STORE_URL}
-                  rel="noopener noreferrer"
-                  target="_blank"
+                <Link
+                  to="/tienda"
                   onClick={closeMenu}
                   className="mt-1 flex items-center justify-between px-2 py-3 rounded-lg border-t border-slate-100 text-sm font-bold text-arbell-blue transition-colors duration-200 hover:bg-sky-50"
                 >
-                  {NAV.tiendaLargo}
+                  {NAV.tienda}
                   <StoreIcon className="w-4 h-4" />
-                </a>
+                </Link>
               </li>
             )}
           </ul>

@@ -5,16 +5,18 @@ import Wave from './Wave.jsx'
 
 const EXTERNAL = { rel: 'noopener noreferrer', target: '_blank' }
 
-// Las secciones son anclas en la landing; desde la tienda llevan a "/#seccion"
+// to: página de la web; section: ancla en la landing (desde la tienda lleva a "/#seccion"); href: externo
 const LINKS = [
-  { label: FOOTER.links.tienda, href: STORE_URL, ...EXTERNAL },
+  { label: FOOTER.links.tienda, to: '/tienda' },
+  { label: FOOTER.links.catalogoArbell, href: STORE_URL, ...EXTERNAL },
   CATALOGO_URL && { label: FOOTER.links.catalogo, href: CATALOGO_URL, ...EXTERNAL },
   { label: NAV.quienesSomos, section: SECTION_IDS.quienesSomos },
   { label: NAV.preguntasFrecuentes, section: SECTION_IDS.preguntasFrecuentes },
   { label: FOOTER.links.contacto, href: whatsappUrl(), ...EXTERNAL },
 ].filter(Boolean)
 
-function FooterLink({ section, onLanding, ...props }) {
+function FooterLink({ to, section, onLanding, ...props }) {
+  if (to) return <Link to={to} {...props} />
   if (section && !onLanding) return <Link to={`/#${section}`} {...props} />
   return section ? <a href={`#${section}`} {...props} /> : <a {...props} />
 }
@@ -43,10 +45,10 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Enlaces del pie">
-            <ul className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-xs lg:text-sm font-medium text-white/80">
+            <ul className="flex flex-wrap items-center justify-center gap-x-4 md:gap-x-2 gap-y-1.5 text-xs lg:text-sm font-medium text-white/80">
               {LINKS.map(({ label, ...linkProps }, index) => (
                 <li key={label} className="flex items-center gap-2">
-                  {index > 0 && <span aria-hidden="true" className="text-white/30">·</span>}
+                  {index > 0 && <span aria-hidden="true" className="hidden md:inline text-white/30">·</span>}
                   <FooterLink
                     className="link-underline rounded-sm hover:text-white focus-visible:outline-white"
                     onLanding={onLanding}

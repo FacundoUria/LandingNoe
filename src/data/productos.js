@@ -13,6 +13,8 @@
 // - variantes: opciones a elegir, mismo precio (ej. ['Rosa', 'Nude']). Vacío = sin opciones.
 // - stock: con false no aparece en /tienda y su página dice "Sin stock por ahora".
 // - destacado: con true va primero en la tienda, con la etiqueta "Destacado".
+// - ejemplo: con true es un producto de muestra: se ve con `npm run dev`, nunca en el sitio publicado.
+//   Los productos reales no llevan este campo.
 
 // EJEMPLO: los 3 productos de abajo son de muestra (nombres, precios y fotos inventados).
 // Borralos cuando estén los productos reales.
@@ -28,6 +30,7 @@ export const PRODUCTOS = [
     variantes: [],
     stock: true,
     destacado: true,
+    ejemplo: true,
   },
   {
     slug: 'ejemplo-labial',
@@ -40,6 +43,7 @@ export const PRODUCTOS = [
     variantes: ['Rosa', 'Nude', 'Rojo'],
     stock: true,
     destacado: false,
+    ejemplo: true,
   },
   {
     slug: 'ejemplo-mascara',
@@ -51,5 +55,6 @@ export const PRODUCTOS = [
     variantes: [],
     stock: true,
     destacado: false,
+    ejemplo: true,
   },
 ]

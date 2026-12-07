@@ -1,5 +1,7 @@
 // Links y datos de contacto de la landing. Editá acá para cambiarlos en todo el sitio.
 
+// Catálogo completo de Arbell en Mi Arbell (con el id de la distribuidora). Se abre en otra pestaña
+// desde el footer ("Catálogo completo Arbell") y desde /tienda ("Mirá el catálogo completo").
 export const STORE_URL = 'https://miarbell.com.ar/tienda-arbell/?id=192390'
 
 // Link al catálogo vigente. Mientras sea null, el link no aparece en el footer.

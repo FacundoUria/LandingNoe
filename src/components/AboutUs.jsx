@@ -225,11 +225,12 @@ export default function AboutUs() {
       <Reveal className="mt-14 lg:mt-20 flex flex-col items-center text-center">
         <p className="max-w-xl text-xl lg:text-2xl font-semibold text-slate-800 leading-snug">{cierre.frase}</p>
 
-        <p className="mt-4 flex items-center gap-2.5 text-base font-semibold text-arbell-blue">
+        {/* div y no p: adentro van las fotos (TeamFaces es un div) */}
+        <div className="mt-4 flex items-center gap-2.5 text-base font-semibold text-arbell-blue">
           <TeamFaces size="w-9 h-9" />
           {cierre.firma}
           <Doodle type="heart" delay={400} strokeWidth={3} className="w-6 h-6 -rotate-12 text-arbell-blue" />
-        </p>
+        </div>
 
         <div className="mt-6 flex items-center gap-2">
           <Doodle type="arrow" delay={600} className="w-16 h-10 -rotate-6 text-arbell-accent" />

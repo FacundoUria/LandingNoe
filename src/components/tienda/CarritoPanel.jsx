@@ -71,7 +71,7 @@ function Linea({ linea, onNavegar }) {
         aria-hidden="true"
         className={`size-20 shrink-0 overflow-hidden rounded-xl border border-slate-100 bg-white ${linea.sinStock ? 'opacity-50 grayscale' : ''}`}
       >
-        <FotoProducto src={linea.imagen} />
+        <FotoProducto carga="normal" src={linea.imagen} />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col">

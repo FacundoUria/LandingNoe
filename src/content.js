@@ -4,8 +4,6 @@ export const NAV = {
   evento: 'Evento',
   quienesSomos: 'Quiénes somos',
   preguntasFrecuentes: 'Preguntas frecuentes',
-  tiendaCorto: 'Ver tienda',
-  tiendaLargo: 'Ver tienda online',
   // Tienda propia (/tienda)
   tienda: 'Tienda',
   inicio: 'Inicio',
@@ -255,12 +253,19 @@ export const TIENDA = {
     titulo: 'No encontramos productos',
     texto: 'Probá con otra palabra o mirá todas las categorías.',
     boton: 'Ver todos los productos',
-    consulta: '¿Buscás algo puntual? Consultanos por WhatsApp',
+  },
+  // Al final de la grilla y cuando la búsqueda no encuentra nada (catálogo de Mi Arbell y WhatsApp)
+  masProductos: {
+    pregunta: '¿No encontrás lo que buscás?',
+    catalogo: 'Mirá el catálogo completo',
+    o: 'o',
+    whatsapp: 'consultanos por WhatsApp',
   },
   // Sin ningún producto con stock
   vacia: {
     titulo: 'Estamos renovando la tienda',
-    texto: 'Mientras tanto, consultanos por WhatsApp qué productos hay disponibles.',
+    texto: 'Mientras tanto, mirá el catálogo completo de Arbell o consultanos por WhatsApp.',
+    catalogo: 'Ver el catálogo completo',
   },
   producto: {
     elegirOpcion: 'Elegí una opción',
@@ -312,6 +317,7 @@ export const FOOTER = {
   bajada: 'Belleza y bienestar • Arbell',
   links: {
     tienda: 'Tienda',
+    catalogoArbell: 'Catálogo completo Arbell',
     catalogo: 'Catálogo vigente',
     contacto: 'Contacto',
   },

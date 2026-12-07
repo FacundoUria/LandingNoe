@@ -1,9 +1,19 @@
 import { useState } from 'react'
 import Doodle from '../Doodle.jsx'
 
-// Foto de un producto (public/img/productos/*.webp), siempre con carga diferida. Sin foto, o si no
-// carga, muestra un destello dibujado a mano sobre el celeste de la marca.
-export default function FotoProducto({ src, alt = '', className = '' }) {
+// Cómo se pide cada foto:
+// - 'diferida' (por defecto): tarjetas de la grilla y relacionados, se piden al acercarse a la pantalla
+// - 'normal': miniaturas del carrito, listas para cuando se abre el panel
+// - 'prioridad': la foto grande de /producto/:slug, lo primero que se ve
+const CARGA = {
+  diferida: { loading: 'lazy', decoding: 'async' },
+  normal: { decoding: 'async' },
+  prioridad: { fetchPriority: 'high' },
+}
+
+// Foto de un producto (public/img/productos/*.webp). Sin foto, o si no carga, muestra un destello
+// dibujado a mano sobre el celeste de la marca.
+export default function FotoProducto({ src, alt = '', className = '', carga = 'diferida' }) {
   // Guarda la foto que falló (y no un sí/no): si cambia el producto, la nueva se vuelve a intentar
   const [fallida, setFallida] = useState(null)
 
@@ -23,8 +33,7 @@ export default function FotoProducto({ src, alt = '', className = '' }) {
     <img
       src={src}
       alt={alt}
-      loading="lazy"
-      decoding="async"
+      {...CARGA[carga]}
       width="800"
       height="800"
       onError={() => setFallida(src)}
