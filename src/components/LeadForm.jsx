@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, m } from 'motion/react'
 import { SECTION_IDS, whatsappUrl } from '../config.js'
 import { FORMULARIO } from '../content.js'
 import { useSacudida } from '../hooks/useSacudida.js'
-import { POP } from '../lib/movimiento.js'
 import { WhatsAppIcon } from './icons.jsx'
+import Pop from './Pop.jsx'
 import TeamFaces from './TeamFaces.jsx'
 
 const INITIAL_FORM = {
@@ -88,19 +87,17 @@ function buildMessage(form) {
   return lines.join('\n')
 }
 
-// Tilde verde del campo válido: aparece con un "pop" y se va si el campo deja de ser válido
+// Tilde verde del campo válido: aparece con un "pop" (y se quita si el campo deja de ser válido)
 function CheckIcon() {
   return (
-    <m.span
+    <Pop
       aria-hidden="true"
       className="pointer-events-none absolute right-3 top-1/2 -mt-2.5 flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white shadow-sm"
-      {...POP}
-      exit={{ opacity: 0, scale: 0.4, transition: { duration: 0.15 } }}
     >
       <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="3.5" viewBox="0 0 24 24">
         <path d={ICON_PATHS.check} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    </m.span>
+    </Pop>
   )
 }
 
@@ -134,7 +131,7 @@ function TextField({ field, value, onChange, showError, sacudida }) {
             showError ? 'text-red-400' : 'text-slate-400 peer-focus:text-arbell-blue'
           }`}
         />
-        <AnimatePresence>{valid && <CheckIcon key="ok" />}</AnimatePresence>
+        {valid && <CheckIcon />}
       </div>
       {showError && (
         <p id={errorId} className="mt-1 text-[11px] leading-tight font-medium text-red-600">

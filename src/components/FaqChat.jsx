@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { m, useInView } from 'motion/react'
+import { useInView } from 'motion/react'
 import { SECTION_IDS, TEAM_AVATAR } from '../config.js'
 import { PREGUNTAS_FRECUENTES } from '../content.js'
-import { EASE_SALTO } from '../lib/movimiento.js'
 import HandUnderline from './HandUnderline.jsx'
+import Pop from './Pop.jsx'
 import TeamFaces from './TeamFaces.jsx'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -85,17 +85,11 @@ function DoubleCheck({ read }) {
 }
 
 // Cada burbuja entra con un "pop" desde su lado (origin-bottom-left/right en className)
-function Entrada({ className, children, ...props }) {
+function Entrada({ children, ...props }) {
   return (
-    <m.div
-      className={className}
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.32, ease: EASE_SALTO }}
-      {...props}
-    >
+    <Pop as="div" desde={0.9} duracion={0.32} {...props}>
       {children}
-    </m.div>
+    </Pop>
   )
 }
 

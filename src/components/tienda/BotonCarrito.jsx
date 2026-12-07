@@ -1,11 +1,29 @@
-import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { animate } from 'motion/mini'
 import { useCarrito } from '../../context/carrito.js'
+import { menosMovimiento } from '../../lib/movimiento.js'
 import { plural } from '../../lib/texto.js'
 import Icono from './Icono.jsx'
 
 // Botón del header que abre el panel del carrito, con la cantidad de unidades
 export default function BotonCarrito() {
   const { cantidadTotal, abrir } = useCarrito()
+  const numeroRef = useRef(null)
+  const anterior = useRef(cantidadTotal)
+
+  // El número hace "pop" (1,6 → 0,9 → 1) cada vez que cambia; no al cargar la página
+  useEffect(() => {
+    if (anterior.current === cantidadTotal) return
+    anterior.current = cantidadTotal
+    if (!numeroRef.current || menosMovimiento()) return
+    const animacion = animate(
+      numeroRef.current,
+      { transform: ['scale(0.3)', 'scale(1.6)', 'scale(0.9)', 'none'], opacity: [0, 1, 1, 1] },
+      { duration: 0.45, ease: 'easeOut' },
+    )
+    return () => animacion.stop()
+  }, [cantidadTotal])
+
   return (
     <button
       type="button"
@@ -15,22 +33,15 @@ export default function BotonCarrito() {
       className="relative flex items-center justify-center w-10 h-10 rounded-full text-slate-700 transition-colors duration-200 hover:bg-slate-100 hover:text-arbell-blue active:bg-slate-200"
     >
       <Icono nombre="bolsa" className="w-6 h-6" strokeWidth={1.8} />
-      {/* El número hace "pop" (1,6 → 0,9 → 1) cada vez que cambia; no al cargar la página */}
-      <AnimatePresence initial={false}>
-        {cantidadTotal > 0 && (
-          <m.span
-            key={cantidadTotal}
-            aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-arbell-blue text-white text-[10px] font-bold leading-[1.15rem] text-center ring-2 ring-white"
-            initial={{ scale: 0.3, opacity: 0 }}
-            animate={{ scale: [1.6, 0.9, 1], opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-          >
-            {cantidadTotal > 99 ? '99+' : cantidadTotal}
-          </m.span>
-        )}
-      </AnimatePresence>
+      {cantidadTotal > 0 && (
+        <span
+          ref={numeroRef}
+          aria-hidden="true"
+          className="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-arbell-blue text-white text-[10px] font-bold leading-[1.15rem] text-center ring-2 ring-white"
+        >
+          {cantidadTotal > 99 ? '99+' : cantidadTotal}
+        </span>
+      )}
     </button>
   )
 }

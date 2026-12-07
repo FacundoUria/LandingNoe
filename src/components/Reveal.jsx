@@ -1,19 +1,31 @@
-import { m } from 'motion/react'
-import { DURACION, EASE, VIEWPORT } from '../lib/movimiento.js'
+import { useEffect, useRef } from 'react'
+import { inView } from 'motion'
+import { antesDeAparecer, aparecer, MARGEN_APARICION } from '../lib/movimiento.js'
 
-// Envuelve un bloque para que aparezca al entrar en pantalla (una sola vez): fundido + subida de 20 px.
-// delay en ms, para escalonar. Con movimiento reducido queda solo el fundido (MotionConfig de App).
-export default function Reveal({ as = 'div', delay = 0, y = 20, children, ...props }) {
-  const Etiqueta = m[as]
+// Bloque que aparece (sube `y` px y se funde) la primera vez que llega a la pantalla. delay en ms.
+// Se renderiza ya oculto (estilo inicial) y motion lo lleva a su lugar; al terminar queda el estilo final.
+export default function Reveal({ as: Etiqueta = 'div', delay = 0, y = 20, children, ...props }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+    let animacion
+    const dejarDeMirar = inView(
+      el,
+      () => {
+        animacion = aparecer(el, { y, delay: delay / 1000 })
+        dejarDeMirar()
+      },
+      { margin: MARGEN_APARICION },
+    )
+    return () => {
+      dejarDeMirar()
+      animacion?.stop()
+    }
+  }, [delay, y])
 
   return (
-    <Etiqueta
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={VIEWPORT}
-      transition={{ duration: DURACION, delay: delay / 1000, ease: EASE }}
-      {...props}
-    >
+    <Etiqueta ref={ref} style={antesDeAparecer(y)} {...props}>
       {children}
     </Etiqueta>
   )

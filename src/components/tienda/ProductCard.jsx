@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { m } from 'motion/react'
 import { useCarrito } from '../../context/carrito.js'
 import { TIENDA } from '../../content.js'
-import { POP } from '../../lib/movimiento.js'
 import { formatPrecio } from '../../lib/texto.js'
+import Pop from '../Pop.jsx'
 import FotoProducto from './FotoProducto.jsx'
 import Icono from './Icono.jsx'
 import NotaPrecio from './NotaPrecio.jsx'
@@ -68,10 +67,10 @@ export default function ProductCard({ producto, Titulo = 'h2' }) {
               className={agregado ? `${BOTON} border-transparent bg-emerald-500 text-white` : BOTON_AZUL}
             >
               {agregado ? (
-                <m.span key="ok" className="inline-flex items-center gap-1.5" {...POP}>
+                <Pop key="ok" className="inline-flex items-center gap-1.5">
                   <Icono nombre="check" className="w-4 h-4" strokeWidth={2.5} />
                   {TIENDA.agregado}
-                </m.span>
+                </Pop>
               ) : (
                 <>
                   <Icono nombre="bolsa" className="w-4 h-4" />
