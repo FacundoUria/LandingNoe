@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { scroll } from 'motion'
 import { whatsappUrl } from '../config.js'
 import { WhatsAppIcon } from './icons.jsx'
 
-// Píxeles de scroll a partir de los cuales aparece el botón
+// Píxeles de scroll a partir de los cuales aparece el botón (y queda: no se va al volver arriba)
 const SHOW_AFTER_PX = 300
 
 export default function WhatsAppFloat() {
@@ -10,11 +11,9 @@ export default function WhatsAppFloat() {
 
   useEffect(() => {
     if (visible) return
-    function handleScroll() {
-      if (window.scrollY > SHOW_AFTER_PX) setVisible(true)
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    return scroll((_, { y }) => {
+      if (y.current > SHOW_AFTER_PX) setVisible(true)
+    })
   }, [visible])
 
   return (
@@ -37,11 +36,7 @@ export default function WhatsAppFloat() {
         >
           ¿Hablamos?
         </span>
-        <span className="absolute top-0 right-0 flex w-3.5 h-3.5">
-          <span className="absolute inline-flex w-full h-full rounded-full bg-red-400 opacity-75 animate-ping motion-reduce:hidden" />
-          <span className="relative w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full" />
-        </span>
-        {/* "Saludo" cada ~8s, solo una vez visible */}
+        {/* "Saludo" cada ~8 s, solo una vez visible. Loop CSS: se frena con la pestaña oculta (data-pausa) */}
         <span className={`block ${visible ? 'animate-wiggle' : ''}`}>
           <WhatsAppIcon className="w-7 h-7" />
         </span>

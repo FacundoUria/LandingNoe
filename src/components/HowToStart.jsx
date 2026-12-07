@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { scroll } from 'motion'
 import { SECTION_IDS } from '../config.js'
 import { COMO_EMPEZAR } from '../content.js'
+import { menosMovimiento } from '../lib/movimiento.js'
 import Reveal from './Reveal.jsx'
 import RevealText from './RevealText.jsx'
 import Wave from './Wave.jsx'
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+// Desktop: los pasos van en fila (lg:grid-cols-3) y la línea es horizontal
+const EN_FILA_QUERY = '(min-width: 64rem)'
 
-// Línea que une los números y se "dibuja" con el scroll. Mide los centros de los círculos
-// (vertical en mobile, horizontal en desktop), posiciona la línea entre el primero y el
-// último, y devuelve cuántos pasos alcanzó. El trazo se actualiza por estilo directo (sin re-render).
+// Línea que une los números y se "dibuja" con el scroll (motion). Al cambiar el tamaño mide los centros de
+// los círculos y ubica la línea entre el primero y el último; motion da el progreso en cada frame de scroll
+// y el trazo se actualiza por estilo directo (sin re-render). Devuelve cuántos pasos alcanzó.
+// Vertical (mobile): la punta sigue al 60 % del alto de la pantalla. Horizontal (desktop): se dibuja
+// mientras la lista sube del 85 % al 45 % de la pantalla. Con movimiento reducido, completa.
 function useStepsProgress(stepCount) {
   const listRef = useRef(null)
   const trackRef = useRef(null)
@@ -22,11 +27,12 @@ function useStepsProgress(stepCount) {
     const track = trackRef.current
     const fill = fillRef.current
     if (!list || !track || !fill) return
-    const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY)
-    let frame = 0
+    const enFila = window.matchMedia(EN_FILA_QUERY)
+    let offsets = []
+    let length = 0
+    let dejarDeSeguir = () => {}
 
-    function update() {
-      frame = 0
+    function medir() {
       const listRect = list.getBoundingClientRect()
       const centers = circleRefs.current.map((circle) => {
         const rect = circle.getBoundingClientRect()
@@ -34,39 +40,38 @@ function useStepsProgress(stepCount) {
       })
       const first = centers[0]
       const last = centers[centers.length - 1]
-      const vertical = last.y - first.y > last.x - first.x
-      const length = vertical ? last.y - first.y : last.x - first.x
-
+      const vertical = !enFila.matches
+      length = vertical ? last.y - first.y : last.x - first.x
+      offsets = centers.map((center) => (vertical ? center.y - first.y : center.x - first.x))
       Object.assign(track.style, vertical
         ? { left: `${first.x - 1}px`, top: `${first.y}px`, width: '2px', height: `${length}px` }
         : { left: `${first.x}px`, top: `${first.y - 1}px`, width: `${length}px`, height: '2px' })
-
-      // Vertical: la punta de la línea sigue al 60% del alto de la pantalla.
-      // Horizontal: se dibuja mientras la sección sube del 85% al 45% de la pantalla.
-      const viewport = window.innerHeight
-      let progress = vertical
-        ? (viewport * 0.6 - (listRect.top + first.y)) / length
-        : (viewport * 0.85 - listRect.top) / (viewport * 0.4)
-      progress = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, progress))
-
-      fill.style.transform = vertical ? `scaleY(${progress})` : `scaleX(${progress})`
       fill.style.transformOrigin = vertical ? 'top' : 'left'
-
-      const drawn = progress * length
-      const offsets = centers.map((center) => (vertical ? center.y - first.y : center.x - first.x))
-      setReached(offsets.filter((offset) => drawn >= offset - 1).length)
-    }
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(update)
     }
 
-    schedule()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
+    function pintar(progress) {
+      const vertical = !enFila.matches
+      const p = menosMovimiento() ? 1 : progress
+      fill.style.transform = vertical ? `scaleY(${p})` : `scaleX(${p})`
+      setReached(offsets.filter((offset) => p * length >= offset - 1).length)
+    }
+
+    function seguir() {
+      dejarDeSeguir()
+      medir()
+      dejarDeSeguir = enFila.matches
+        ? scroll(pintar, { target: list, offset: ['start 0.85', 'start 0.45'] })
+        : scroll(pintar, { target: track, offset: ['start 0.6', 'end 0.6'] })
+    }
+
+    seguir()
+    const observer = new ResizeObserver(medir)
+    observer.observe(list)
+    enFila.addEventListener('change', seguir)
     return () => {
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      cancelAnimationFrame(frame)
+      dejarDeSeguir()
+      observer.disconnect()
+      enFila.removeEventListener('change', seguir)
     }
   }, [stepCount])
 

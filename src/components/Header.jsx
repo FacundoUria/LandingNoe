@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { EVENTO, SECTION_IDS } from '../config.js'
 import { NAV } from '../content.js'
+import { scroll } from 'motion'
 import { useCarrito } from '../context/carrito.js'
+import { menosMovimiento } from '../lib/movimiento.js'
 import BotonCarrito from './tienda/BotonCarrito.jsx'
 
 // "Evento" solo mientras la sección está activa
@@ -59,9 +61,59 @@ function SectionLink({ id, onLanding, ...props }) {
   return onLanding ? <a href={`#${id}`} {...props} /> : <Link to={`/#${id}`} {...props} />
 }
 
+// Con el scroll (motion): compacto apenas se baja; se esconde al bajar pasados 120 px y vuelve al subir.
+// No se esconde con el menú abierto, con movimiento reducido ni durante `ms` después del evento
+// 'bellissima:mostrar-header' (lo manda el vuelo al carrito para que la bolsa esté a la vista).
+const ESCONDER_DESDE_PX = 120
+const UMBRAL_PX = 4
+
+function useHeaderConScroll(menuOpen) {
+  const [compacto, setCompacto] = useState(() => window.scrollY > 8)
+  const [oculto, setOculto] = useState(false)
+  const menuAbierto = useRef(menuOpen)
+  const fijoHasta = useRef(0)
+
+  useEffect(() => {
+    menuAbierto.current = menuOpen
+  }, [menuOpen])
+
+  useEffect(() => {
+    let anterior = window.scrollY
+    const dejar = scroll((_, { y }) => {
+      const actual = y.current
+      setCompacto(actual > 8)
+      if (actual < ESCONDER_DESDE_PX) {
+        anterior = actual
+        setOculto(false)
+        return
+      }
+      const delta = actual - anterior
+      if (Math.abs(delta) <= UMBRAL_PX) return
+      anterior = actual
+      if (delta < 0) setOculto(false)
+      else if (!menuAbierto.current && !menosMovimiento() && performance.now() > fijoHasta.current) setOculto(true)
+    })
+
+    function mostrar(event) {
+      fijoHasta.current = performance.now() + (event.detail?.ms ?? 1800)
+      setOculto(false)
+    }
+    window.addEventListener('bellissima:mostrar-header', mostrar)
+    return () => {
+      dejar()
+      window.removeEventListener('bellissima:mostrar-header', mostrar)
+    }
+  }, [])
+
+  // Con el teclado: si el foco entra al header escondido, vuelve
+  const alEnfocar = () => setOculto(false)
+
+  return { compacto, oculto: oculto && !menuOpen, alEnfocar }
+}
+
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const { compacto, oculto, alEnfocar } = useHeaderConScroll(menuOpen)
   const { pathname } = useLocation()
   const onLanding = pathname === '/'
   // "Tienda" marcada en /tienda y en las páginas de producto
@@ -73,14 +125,6 @@ export default function Header() {
   const headerRef = useRef(null)
   const menuButtonRef = useRef(null)
   const firstMenuLinkRef = useRef(null)
-
-  useEffect(() => {
-    function handleScroll() {
-      setScrolled(window.scrollY > 8)
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
 
   // Menú mobile abierto: foco al primer link, cierre con Escape o tocando afuera
   useEffect(() => {
@@ -130,7 +174,9 @@ export default function Header() {
       <img
         src="/images/logo.jpg"
         alt=""
-        className="w-9 h-9 rounded-full object-cover border border-sky-200 shadow-xs"
+        className={`w-9 h-9 rounded-full object-cover border border-sky-200 shadow-xs transition-[scale] duration-300 ease-soft ${
+          compacto ? 'scale-90' : ''
+        }`}
       />
       <div className="flex flex-col text-left leading-none">
         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Distribuidora</span>
@@ -141,15 +187,19 @@ export default function Header() {
   const logoClass = 'flex items-center gap-1.5 rounded-lg transition-opacity duration-200 hover:opacity-80'
 
   return (
-    // El header ocupa siempre h-16 en el flujo (sin saltos de layout); al scrollear se achica
-    // solo la barra visible y el resto queda transparente y sin capturar clics.
-    <header ref={headerRef} className="sticky top-0 z-40 h-16 pointer-events-none">
+    // El header ocupa siempre h-16 en el flujo (sin saltos de layout) y solo se mueve con transform:
+    // compacto sube 8 px (y su contenido baja 4 para quedar centrado en lo visible); escondido sube entero.
+    <header ref={headerRef} onFocus={alEnfocar} className="sticky top-0 z-40 h-16 pointer-events-none">
       <div
-        className={`relative pointer-events-auto bg-white/95 backdrop-blur-md border-b border-slate-100 transition-[height,box-shadow] duration-300 ${
-          scrolled ? 'h-14' : 'h-16'
-        } ${scrolled || menuOpen ? 'shadow-md' : 'shadow-sm'}`}
+        className={`relative h-16 pointer-events-auto bg-white/95 backdrop-blur-md border-b border-slate-100 transition-[translate,box-shadow] duration-300 ease-soft motion-reduce:transition-none ${
+          oculto ? '-translate-y-full' : compacto ? '-translate-y-2' : ''
+        } ${oculto ? 'shadow-none' : compacto || menuOpen ? 'shadow-md' : 'shadow-sm'}`}
       >
-        <div className="page-container h-full flex items-center justify-between gap-3">
+        <div
+          className={`page-container h-full flex items-center justify-between gap-3 transition-[translate] duration-300 ease-soft motion-reduce:transition-none ${
+            compacto ? 'translate-y-1' : ''
+          }`}
+        >
           {onLanding ? (
             <a aria-label="Distribuidora Bellissima - Inicio" className={logoClass} href="#">
               {logoContent}
