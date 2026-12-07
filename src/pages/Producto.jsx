@@ -4,7 +4,6 @@ import { whatsappUrl } from '../config.js'
 import { TIENDA } from '../content.js'
 import Doodle from '../components/Doodle.jsx'
 import { WhatsAppIcon } from '../components/icons.jsx'
-import { precargarCarritoPanel } from '../components/tienda/cargarCarritoPanel.js'
 import Cantidad from '../components/tienda/Cantidad.jsx'
 import FotoProducto from '../components/tienda/FotoProducto.jsx'
 import Icono from '../components/tienda/Icono.jsx'
@@ -100,11 +99,6 @@ function Detalle({ producto }) {
 
   // Relacionados: otros de la misma categoría con stock
   const relacionados = todos.filter((p) => p.categoriaSlug === producto.categoriaSlug && p.slug !== producto.slug).slice(0, 4)
-
-  // El panel del carrito se baja apenas entra la página: al agregar ya está listo para abrirse
-  useEffect(() => {
-    precargarCarritoPanel()
-  }, [])
 
   useEffect(() => {
     if (!agregado) return

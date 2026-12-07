@@ -1,5 +1,5 @@
 // El panel del carrito va en un archivo aparte: baja la primera vez que se abre, o antes si se lo pide
-// (navegador libre, mouse sobre la bolsa, página de un producto) para que abra sin espera.
+// (primera interacción con la página, mouse o foco en la bolsa) para que abra sin espera.
 // No usa lazy() + Suspense: React frena 300 ms cada Suspense que se revela, y el panel tardaría eso en
 // aparecer aunque ya estuviera bajado. Acá, si ya bajó, se monta en el mismo clic.
 import { createElement } from 'react'

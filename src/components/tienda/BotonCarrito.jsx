@@ -26,11 +26,17 @@ export default function BotonCarrito() {
     return () => animacion.stop()
   }, [cantidadTotal])
 
-  // Con el navegador libre se baja el panel, para que abra sin espera
+  // Con la primera interacción (scroll, toque o tecla) se baja el panel: abre sin espera y no compite con la
+  // carga de la página (ni con su LCP)
   useEffect(() => {
-    if (!('requestIdleCallback' in window)) return
-    const id = requestIdleCallback(precargarCarritoPanel, { timeout: 4000 })
-    return () => cancelIdleCallback(id)
+    const eventos = ['scroll', 'pointerdown', 'keydown']
+    const dejar = () => eventos.forEach((evento) => window.removeEventListener(evento, precargar))
+    function precargar() {
+      dejar()
+      precargarCarritoPanel()
+    }
+    eventos.forEach((evento) => window.addEventListener(evento, precargar, { passive: true }))
+    return dejar
   }, [])
 
   return (

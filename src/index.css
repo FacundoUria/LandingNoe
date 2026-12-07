@@ -223,11 +223,12 @@ body {
     scroll-behavior: auto;
   }
 
-  /* Entradas de la primera pantalla: solo fundido, sin desplazamiento */
+  /* Entradas de la primera pantalla: aparecen ya puestas, sin animación (un fundido acá atrasaría el LCP
+     de la página para estas personas). Más abajo, lo de motion sí entra con un fundido. */
   .animate-fade-up,
   .animate-photo-in,
   .animate-note-in {
-    animation-name: fade-in;
+    animation: none;
   }
 
   /* Loops que se mueven solos: quietos */

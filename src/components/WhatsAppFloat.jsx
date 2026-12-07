@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { scroll } from 'motion'
+import { scrollDiferido } from '../lib/scrollDiferido.js'
 import { whatsappUrl } from '../config.js'
 import { WhatsAppIcon } from './icons.jsx'
 
@@ -11,7 +11,7 @@ export default function WhatsAppFloat() {
 
   useEffect(() => {
     if (visible) return
-    return scroll((_, { y }) => {
+    return scrollDiferido((_, { y }) => {
       if (y.current > SHOW_AFTER_PX) setVisible(true)
     })
   }, [visible])

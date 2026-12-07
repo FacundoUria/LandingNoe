@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { scroll } from 'motion'
+import { scrollDiferido } from '../lib/scrollDiferido.js'
 import { SECTION_IDS } from '../config.js'
 import { COMO_EMPEZAR } from '../content.js'
 import { menosMovimiento } from '../lib/movimiento.js'
@@ -60,8 +60,8 @@ function useStepsProgress(stepCount) {
       dejarDeSeguir()
       medir()
       dejarDeSeguir = enFila.matches
-        ? scroll(pintar, { target: list, offset: ['start 0.85', 'start 0.45'] })
-        : scroll(pintar, { target: track, offset: ['start 0.6', 'end 0.6'] })
+        ? scrollDiferido(pintar, { target: list, offset: ['start 0.85', 'start 0.45'] })
+        : scrollDiferido(pintar, { target: track, offset: ['start 0.6', 'end 0.6'] })
     }
 
     seguir()

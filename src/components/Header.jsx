@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { EVENTO, SECTION_IDS } from '../config.js'
 import { NAV } from '../content.js'
-import { scroll } from 'motion'
+import { scrollDiferido } from '../lib/scrollDiferido.js'
 import { useCarrito } from '../context/carrito.js'
 import { menosMovimiento } from '../lib/movimiento.js'
 import BotonCarrito from './tienda/BotonCarrito.jsx'
@@ -79,7 +79,7 @@ function useHeaderConScroll(menuOpen) {
 
   useEffect(() => {
     let anterior = window.scrollY
-    const dejar = scroll((_, { y }) => {
+    const dejar = scrollDiferido((_, { y }) => {
       const actual = y.current
       setCompacto(actual > 8)
       if (actual < ESCONDER_DESDE_PX) {
