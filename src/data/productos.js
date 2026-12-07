@@ -38,6 +38,7 @@
 
 const FRAGANCIAS_FEMENINAS = 'Fragancias femeninas'
 const FRAGANCIAS_MASCULINAS = 'Fragancias masculinas'
+const ORIGENES = 'Orígenes'
 
 // Rutas de la foto grande y la chica de un producto
 const fotos = (slug) => ({
@@ -675,6 +676,83 @@ export const PRODUCTOS = [
       fondo: 'patchouli y haba tonka',
     },
     ...fotos('absolute-night'),
+    variantes: [],
+    stock: true,
+  },
+
+  // ══ ORÍGENES ═══════════════════════════════════════════════════════════════════════════════════
+  {
+    slug: 'oleo-33',
+    nombre: 'Óleo 33',
+    categoria: ORIGENES,
+    precio: 21900,
+    presentacion: '20 ml',
+    descripcion: 'Aceite esencial de 33 hierbas.', // TODO ampliar
+    ...fotos('oleo-33'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'crema-reparadora-tea-tree',
+    nombre: 'Crema Reparadora Reconfortante Tea Tree',
+    categoria: ORIGENES,
+    precio: 11900,
+    presentacion: '100 g',
+    descripcion:
+      'Aporta nutrición, confort y sensación calmante, ayudando a proteger y revitalizar la piel sin dejar sensación grasosa.',
+    destacados: ['Tea tree', 'Jojoba', 'Almendras', 'Alantoína'],
+    ...fotos('crema-reparadora-tea-tree'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'balsamo-spray-de-arnica',
+    nombre: 'Bálsamo Spray de Árnica',
+    categoria: ORIGENES,
+    precio: 11900,
+    presentacion: '120 ml',
+    descripcion:
+      'Tri-complejo botánico reconfortante con árnica, harpagofito y romero, ingredientes tradicionalmente utilizados para brindar sensación de alivio y relajación en zonas cansadas o sobreexigidas.',
+    destacados: ['Árnica', 'Harpagofito', 'Romero', 'Hamamelis', 'Manzanilla', 'Caléndula', 'Aloe vera', 'Salvia', 'Jengibre'],
+    ...fotos('balsamo-spray-de-arnica'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'gel-roll-on-con-arnica',
+    nombre: 'Gel Roll On con Árnica',
+    categoria: ORIGENES,
+    precio: 9900,
+    presentacion: '60 g',
+    descripcion:
+      'Gel de efecto frío para masajear zonas con tensión o molestias musculares después del esfuerzo, el deporte o un mal movimiento. Refresca y reconforta la piel. El formato roll on permite aplicarlo puntualmente donde lo necesitás.',
+    destacados: ['Efecto frío', 'Mentol', 'Árnica', 'Salicilato de metilo'],
+    ...fotos('gel-roll-on-con-arnica'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'roll-on-alivia-sienes',
+    nombre: 'Roll On Alivia Sienes',
+    categoria: ORIGENES,
+    precio: 11000,
+    presentacion: '10 ml',
+    descripcion:
+      'Para momentos de tensión y cansancio. Su aplicación localizada y su aroma envolvente ayudan a relajarte y recuperar el bienestar.',
+    ...fotos('roll-on-alivia-sienes'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'spray-eucalivia',
+    nombre: 'Spray Eucalivia',
+    categoria: ORIGENES,
+    precio: 24900,
+    presentacion: '60 ml',
+    descripcion:
+      'Combina eucalipto, mentol y alcanfor para una sensación refrescante que ayuda a respirar mejor. Ideal para momentos de malestar o para purificar el ambiente.',
+    destacados: ['Eucalipto', 'Mentol', 'Alcanfor'],
+    ...fotos('spray-eucalivia'),
     variantes: [],
     stock: true,
   },
