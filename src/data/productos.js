@@ -795,9 +795,7 @@ export const PRODUCTOS = [
     linea: 'Vitabell',
     precio: 19900,
     presentacion: '30 cápsulas',
-    descripcion:
-      'Suplemento dietario que prepara la piel desde el interior para lograr un bronceado más dorado, uniforme y duradero. Su combinación de bixa orellana, betacaroteno, vitamina C, selenio y cobre acompaña el proceso natural de bronceado y aporta antioxidantes.', // TODO texto oficial
-    destacados: ['Bixa orellana', 'Betacaroteno', 'Vitamina C', 'Selenio', 'Cobre', 'Suplemento dietario'],
+    descripcion: '',
     componentes: [
       {
         nombre: 'Vitamina C',
