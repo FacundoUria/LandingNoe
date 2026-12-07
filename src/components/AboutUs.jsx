@@ -5,6 +5,8 @@ import { QUIENES_SOMOS } from '../content.js'
 import Doodle from './Doodle.jsx'
 import HandUnderline from './HandUnderline.jsx'
 import Reveal from './Reveal.jsx'
+import RevealImagen from './RevealImagen.jsx'
+import RevealText from './RevealText.jsx'
 import TeamFaces from './TeamFaces.jsx'
 
 // Flecha curva hacia abajo, dibujada a mano, del link "Conocé nuestra historia"
@@ -23,7 +25,7 @@ function withHighlights(text) {
   )
 }
 
-// Foto con un marco de color desplazado detrás que se acomoda al aparecer
+// Foto que se descubre con una cortina azul, con un marco de color desplazado detrás que se acomoda
 function TeamPhoto() {
   const ref = useRef(null)
   const visible = useInView(ref, { once: true, amount: 0.25, margin: '0px 0px -8% 0px' })
@@ -42,14 +44,9 @@ function TeamPhoto() {
           visible ? 'opacity-40' : 'opacity-0'
         }`}
       />
-      <img
-        src={TEAM_IMAGE}
-        alt={QUIENES_SOMOS.imagenAlt}
-        loading="lazy"
-        className={`relative w-full aspect-[4/3] object-cover object-top rounded-3xl shadow-lg border border-white transition duration-600 ease-soft motion-reduce:translate-y-0 ${
-          visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-        }`}
-      />
+      <RevealImagen color="var(--color-arbell-blue)" amount={0.35} className="rounded-3xl shadow-lg border border-white">
+        <img src={TEAM_IMAGE} alt={QUIENES_SOMOS.imagenAlt} loading="lazy" className="block w-full aspect-[4/3] object-cover object-top" />
+      </RevealImagen>
       <Doodle type="heart" delay={700} className="hidden sm:block absolute -top-7 -right-5 lg:-top-10 lg:-right-9 w-12 h-12 lg:w-16 lg:h-16 rotate-12 text-arbell-accent" />
     </div>
   )
@@ -80,18 +77,18 @@ export default function AboutUs() {
       aria-labelledby="quienes-somos-titulo"
       className="page-container mt-10 lg:mt-16 scroll-mt-20"
     >
-      <Reveal className="text-center max-w-2xl mx-auto">
-        <span className="text-[11px] font-bold text-arbell-blue uppercase tracking-wider bg-sky-50 px-3 py-1 rounded-full">
+      <div className="text-center max-w-2xl mx-auto">
+        <Reveal as="span" y={10} className="inline-block text-[11px] font-bold text-arbell-blue uppercase tracking-wider bg-sky-50 px-3 py-1 rounded-full">
           {QUIENES_SOMOS.etiqueta}
-        </span>
+        </Reveal>
         <h2 id="quienes-somos-titulo" className="mt-3 text-3xl sm:text-4xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.05]">
-          <HandUnderline text={QUIENES_SOMOS.titulo} />
+          <RevealText text={QUIENES_SOMOS.titulo} />
         </h2>
-        <p className="mt-4 inline-flex items-center gap-2 text-sm sm:text-base lg:text-lg font-semibold text-arbell-blue">
+        <Reveal as="p" delay={250} className="mt-4 flex justify-center items-center gap-2 text-sm sm:text-base lg:text-lg font-semibold text-arbell-blue">
           <Doodle type="seal" delay={500} strokeWidth={2} className="shrink-0 w-7 h-7 lg:w-8 lg:h-8 text-arbell-accent" />
           {QUIENES_SOMOS.subtitulo}
-        </p>
-      </Reveal>
+        </Reveal>
+      </div>
 
       {/* Desktop: foto protagonista (55%) levemente rotada a la izquierda, texto centrado a la derecha */}
       <div className="mt-8 lg:mt-14 lg:grid lg:grid-cols-[55fr_45fr] lg:gap-16 lg:items-center">

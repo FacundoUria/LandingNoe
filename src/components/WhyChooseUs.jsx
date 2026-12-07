@@ -5,6 +5,7 @@ import { POR_QUE_ELEGIRNOS } from '../content.js'
 import { usePausaFueraDePantalla } from '../hooks/usePausaFueraDePantalla.js'
 import Doodle from './Doodle.jsx'
 import Reveal from './Reveal.jsx'
+import RevealText from './RevealText.jsx'
 import WhyIllustration from './WhyIllustration.jsx'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -183,13 +184,15 @@ export default function WhyChooseUs() {
       />
 
       <div className="page-container relative">
-        <Reveal className="text-center">
+        <div className="text-center">
           <h2 id="por-que-titulo" className="relative inline-block text-2xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            {POR_QUE_ELEGIRNOS.titulo}
-            <Doodle type="sparkle" twinkle delay={300} className="hidden sm:block absolute -right-11 -top-5 w-9 h-9 text-arbell-accent" />
+            <RevealText text={POR_QUE_ELEGIRNOS.titulo} />
+            <Doodle type="sparkle" twinkle delay={500} className="hidden sm:block absolute -right-11 -top-5 w-9 h-9 text-arbell-accent" />
           </h2>
-          <p className="mt-2 text-sm lg:text-lg text-slate-500">{POR_QUE_ELEGIRNOS.bajada}</p>
-        </Reveal>
+          <Reveal as="p" delay={200} className="mt-2 text-sm lg:text-lg text-slate-500">
+            {POR_QUE_ELEGIRNOS.bajada}
+          </Reveal>
+        </div>
 
         <Reveal delay={120}>
           <div ref={selectorRef} className="mt-8 lg:mt-14 lg:grid lg:grid-cols-[45fr_55fr] lg:gap-16 lg:items-center">

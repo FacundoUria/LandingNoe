@@ -30,9 +30,8 @@ const SPAN_MD = ['md:col-span-3', 'md:col-span-1', 'md:col-span-2']
 const SPAN_LG = ['lg:col-span-4', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3']
 const libres = (n, columnas) => (columnas - (n % columnas)) % columnas
 
-// Los primeros lugares de la grilla pueden quedar en la primera pantalla: entran con CSS, sin esperar a
-// las funciones de motion (bajan después del load) ni frenar el LCP. El resto aparece al llegar con el
-// scroll, en cascada dentro de cada fila.
+// Los primeros lugares de la grilla pueden quedar en la primera pantalla: entran con CSS, como el resto de
+// la primera pantalla. El resto aparece con motion al llegar con el scroll, en cascada dentro de cada fila.
 const EN_PRIMERA_PANTALLA = 4
 
 function ItemGrilla({ i, className = '', children }) {

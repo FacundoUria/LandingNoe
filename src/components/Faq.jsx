@@ -6,6 +6,7 @@ import { WhatsAppIcon } from './icons.jsx'
 import Doodle from './Doodle.jsx'
 import FaqChat from './FaqChat.jsx'
 import Reveal from './Reveal.jsx'
+import RevealText from './RevealText.jsx'
 
 // Preguntas frecuentes en formato conversación (ver FaqChat), con la lista completa a demanda.
 // Las mismas preguntas y respuestas van como datos estructurados FAQPage (vite.config.js).
@@ -29,32 +30,34 @@ export default function Faq() {
       />
 
       <div className="page-container lg:grid lg:grid-cols-[1fr_minmax(0,36rem)] lg:gap-16 lg:items-center">
-        <Reveal className="text-center lg:text-left">
-          <span className="text-[11px] font-bold text-arbell-blue uppercase tracking-wider bg-white/80 border border-sky-100 px-3 py-1 rounded-full">
+        <div className="text-center lg:text-left">
+          <Reveal as="span" y={10} className="inline-block text-[11px] font-bold text-arbell-blue uppercase tracking-wider bg-white/80 border border-sky-100 px-3 py-1 rounded-full">
             {PREGUNTAS_FRECUENTES.etiqueta}
-          </span>
+          </Reveal>
           <h2 id="faq-titulo" className="mt-3 text-2xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            {PREGUNTAS_FRECUENTES.titulo}
+            <RevealText text={PREGUNTAS_FRECUENTES.titulo} />
           </h2>
-          <p className="mt-3 text-sm lg:text-lg text-slate-500">{PREGUNTAS_FRECUENTES.bajada}</p>
-          {/* "¡Probá!" con flecha a mano hacia el chat (solo desktop) */}
-          <div aria-hidden="true" className="hidden lg:flex items-center justify-end gap-1 mt-6 pr-2">
-            <span className="font-hand text-4xl font-bold text-arbell-blue -rotate-6">{PREGUNTAS_FRECUENTES.probar}</span>
-            <Doodle type="arrow" delay={400} strokeWidth={2.5} className="w-24 h-14 rotate-6 text-arbell-blue" />
-          </div>
-          <p className="mt-4 lg:mt-8 text-sm lg:text-base text-slate-600">
-            {PREGUNTAS_FRECUENTES.otraDuda}{' '}
-            <a
-              href={whatsappUrl()}
-              rel="noopener noreferrer"
-              target="_blank"
-              className="group inline-flex items-center gap-1.5 rounded-sm font-semibold text-arbell-blue hover:text-arbell-dark"
-            >
-              <WhatsAppIcon className="w-4 h-4 text-emerald-500" />
-              <span className="link-underline">{PREGUNTAS_FRECUENTES.otraDudaLink}</span>
-            </a>
-          </p>
-        </Reveal>
+          <Reveal delay={250}>
+            <p className="mt-3 text-sm lg:text-lg text-slate-500">{PREGUNTAS_FRECUENTES.bajada}</p>
+            {/* "¡Probá!" con flecha a mano hacia el chat (solo desktop) */}
+            <div aria-hidden="true" className="hidden lg:flex items-center justify-end gap-1 mt-6 pr-2">
+              <span className="font-hand text-4xl font-bold text-arbell-blue -rotate-6">{PREGUNTAS_FRECUENTES.probar}</span>
+              <Doodle type="arrow" delay={400} strokeWidth={2.5} className="w-24 h-14 rotate-6 text-arbell-blue" />
+            </div>
+            <p className="mt-4 lg:mt-8 text-sm lg:text-base text-slate-600">
+              {PREGUNTAS_FRECUENTES.otraDuda}{' '}
+              <a
+                href={whatsappUrl()}
+                rel="noopener noreferrer"
+                target="_blank"
+                className="group inline-flex items-center gap-1.5 rounded-sm font-semibold text-arbell-blue hover:text-arbell-dark"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-emerald-500" />
+                <span className="link-underline">{PREGUNTAS_FRECUENTES.otraDudaLink}</span>
+              </a>
+            </p>
+          </Reveal>
+        </div>
 
         <Reveal delay={150} className="relative mt-8 lg:mt-0">
           {/* Detrás del chat (desktop): círculo difuminado, destello y corazón a mano */}

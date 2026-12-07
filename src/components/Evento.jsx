@@ -1,11 +1,12 @@
 import { EVENTO, SECTION_IDS, whatsappUrl } from '../config.js'
-import Reveal from './Reveal.jsx'
+import RevealImagen from './RevealImagen.jsx'
 import { WhatsAppIcon } from './icons.jsx'
 
 // El flyer de "Pausa & Glow" recreado en HTML, de arriba hacia abajo y centrado. La imagen
 // original va solo como fondo desenfocado. Lo único que no está en el flyer es el botón de reservar.
 
 const GOLD = '#e8c46a'
+const VERDE = '#0f2a12'
 const SERIF = "font-['Playfair_Display',Georgia,serif] [font-feature-settings:'liga'_0,'calt'_0,'dlig'_0]"
 
 // Flor de loto dorada del separador
@@ -65,9 +66,13 @@ export default function Evento() {
       className="relative scroll-mt-16 bg-linear-to-b from-white via-arbell-light/60 to-white py-14 lg:py-24"
     >
       <div className="page-container">
-        <Reveal
+        {/* Entra con una cortina del verde del flyer, cuando el fondo ya cargó. Sin RevealText en el título:
+            el degradé recortado al texto (bg-clip-text) no sobrevive a partirlo en palabras. */}
+        <RevealImagen
           as="article"
-          className="relative isolate mx-auto max-w-[560px] overflow-hidden rounded-3xl px-5 py-10 text-center text-white shadow-[0_40px_80px_-30px_rgb(15_42_18/0.7)] sm:px-10 sm:py-12"
+          color={VERDE}
+          amount={0.2}
+          className="isolate mx-auto max-w-[560px] rounded-3xl px-5 py-10 text-center text-white shadow-[0_40px_80px_-30px_rgb(15_42_18/0.7)] sm:px-10 sm:py-12"
         >
           {/* Fondo: el flyer original muy desenfocado + capa verde oscura para leer el texto */}
           <img
@@ -163,7 +168,7 @@ export default function Evento() {
             <WhatsAppIcon className="relative w-5 h-5" />
             <span className="relative">Reservar mi lugar</span>
           </a>
-        </Reveal>
+        </RevealImagen>
       </div>
     </section>
   )

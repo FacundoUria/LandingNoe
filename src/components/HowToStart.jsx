@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { SECTION_IDS } from '../config.js'
 import { COMO_EMPEZAR } from '../content.js'
-import HandUnderline from './HandUnderline.jsx'
 import Reveal from './Reveal.jsx'
+import RevealText from './RevealText.jsx'
 import Wave from './Wave.jsx'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -84,12 +84,14 @@ export default function HowToStart() {
       <Wave className="-bottom-px text-white" />
 
       <div className="page-container relative">
-        <Reveal className="text-center">
+        <div className="text-center">
           <h2 id="como-empezar-titulo" className="text-2xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            <HandUnderline text={COMO_EMPEZAR.titulo} />
+            <RevealText text={COMO_EMPEZAR.titulo} />
           </h2>
-          <p className="mt-2 text-sm lg:text-lg text-slate-500">{COMO_EMPEZAR.bajada}</p>
-        </Reveal>
+          <Reveal as="p" delay={200} className="mt-2 text-sm lg:text-lg text-slate-500">
+            {COMO_EMPEZAR.bajada}
+          </Reveal>
+        </div>
 
         <div ref={listRef} className="relative mt-8 lg:mt-12 lg:max-w-5xl lg:mx-auto">
           {/* Línea: fondo gris + trazo azul que crece con el scroll */}
