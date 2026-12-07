@@ -222,6 +222,146 @@ export const PRODUCTOS = [
     stock: true,
   },
 
+  // ── Línea Inspiraciones (50 ml) ──────────────────────────────────────────────────────────────────
+  {
+    slug: 'arabe-vainilla-crazy',
+    nombre: 'Árabe Vainilla Crazy',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    familia: 'Gourmand',
+    inspiradaEn: 'Vanilla Freak de Lattafa',
+    descripcion:
+      'Fragancia femenina con un perfil intensamente gourmand, donde la vainilla se combina con acordes dulces, cremosos y especiados.',
+    notas: {
+      salida: 'acorde de pastelito',
+      corazon: 'azúcar, azúcar glaseado, almendra, canela',
+      fondo: 'mantequilla, vainilla, almizcle',
+    },
+    ...fotos('arabe-vainilla-crazy'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'noche-brava-femenina',
+    nombre: 'Noche Brava Femenina',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    familia: 'Floral frutal',
+    inspiradaEn: 'Club de Nuit Woman de Armaf',
+    descripcion:
+      'Femenina, vibrante y seductora. Combina notas luminosas y dulces con un fondo intenso y elegante, logrando un aroma sofisticado y moderno.',
+    notas: {
+      salida: 'frutas cítricas y frutos rojos',
+      corazon: 'rosa, jazmín y flores blancas',
+      fondo: 'vainilla, almizcle y patchouli',
+    },
+    ...fotos('noche-brava-femenina'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-venus',
+    nombre: 'Símil Venus',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    descripcion:
+      'Una fragancia que no seduce a otros: te seduce a vos. Magnolia, vainilla y patchouli blanco. Belleza que se siente y se lleva.',
+    ...fotos('simil-venus'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-la-bomba',
+    nombre: 'Símil La Bomba',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    descripcion:
+      'Una fragancia vital y espontánea. Su primera impresión es luminosa y exótica: fresca, vibrante, inesperada. En el corazón aparece su faceta más cautivante, expresiva, sensual y segura. Su carácter surge de la calidez de la vainilla y la profundidad del pachulí: decisión y una presencia que permanece.',
+    notas: {
+      salida: 'pitahaya',
+      corazon: 'frangipani, peonía roja',
+      fondo: 'vainilla, pachulí',
+    },
+    ...fotos('simil-la-bomba'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-ch-212-sex',
+    nombre: 'Símil CH 212 Sex',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    descripcion:
+      'Un aroma moderno y vibrante, con una mezcla de notas florales y afrutadas. Perfecto para la mujer joven y urbana que quiere un perfume fresco y atractivo para cualquier ocasión.',
+    ...fotos('simil-ch-212-sex'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-fame',
+    nombre: 'Símil Fame',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    descripcion:
+      'Captura el irresistible espíritu parisino de la mujer, rindiendo homenaje a una nueva era de feminidad.', // TODO completar
+    ...fotos('simil-fame'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-angel-o-demonio',
+    nombre: 'Símil Ángel o Demonio',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    descripcion:
+      'Misteriosa y seductora, combina notas dulces y especiadas para un aroma irresistible. Perfecta para la mujer que busca un perfume intrigante y memorable.',
+    ...fotos('simil-angel-o-demonio'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-flores-de-kanzai',
+    nombre: 'Símil Flores de Kanzai',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    familia: '', // TODO familia
+    inspiradaEn: 'Kenzo',
+    descripcion: 'Fragancia floral.',
+    notas: null, // TODO notas
+    ...fotos('simil-flores-de-kanzai'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'simil-tom-girl',
+    nombre: 'Símil Tom Girl',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Inspiraciones',
+    precio: 16900,
+    presentacion: '50 ml',
+    descripcion:
+      'Aroma fresco y juvenil, perfecto para mujeres que buscan un perfume ligero y vibrante. Con notas cítricas y florales, ideal para el día a día, aportando frescura y energía.',
+    ...fotos('simil-tom-girl'),
+    variantes: [],
+    stock: true,
+  },
+
   // ══ FRAGANCIAS MASCULINAS ══════════════════════════════════════════════════════════════════════
 
   // ── Línea Inspiraciones (50 ml) ──────────────────────────────────────────────────────────────────
@@ -263,8 +403,8 @@ export const PRODUCTOS = [
     stock: true,
   },
   {
-    slug: 'noche-brava',
-    nombre: 'Noche Brava',
+    slug: 'noche-brava-masculina',
+    nombre: 'Noche Brava Masculina',
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
@@ -278,7 +418,7 @@ export const PRODUCTOS = [
       corazon: 'abedul, jazmín y especias',
       fondo: 'almizcle, ámbar y patchouli',
     },
-    ...fotos('noche-brava'),
+    ...fotos('noche-brava-masculina'),
     variantes: [],
     stock: true,
   },
