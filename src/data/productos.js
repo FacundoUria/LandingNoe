@@ -429,7 +429,7 @@ export const PRODUCTOS = [
     nombre: 'Símil D&G Devotion Men',
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
-    precio: null,
+    precio: 16900,
     presentacion: '50 ml',
     descripcion:
       'El perfume del hombre que vive desde el corazón. Fuerza, pasión, autenticidad: así huele la lealtad. No deja huella en la piel, la deja en los demás. Luz, café y maderas: un carácter que no se explica, se siente.',
@@ -456,7 +456,7 @@ export const PRODUCTOS = [
     nombre: 'Símil CK One',
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
-    precio: null,
+    precio: 16900,
     presentacion: '50 ml',
     familia: 'Cítrico aromático',
     descripcion:
@@ -713,7 +713,7 @@ export const PRODUCTOS = [
     precio: 11900,
     presentacion: '120 ml',
     descripcion:
-      'Tri-complejo botánico reconfortante con árnica, harpagofito y romero, ingredientes tradicionalmente utilizados para brindar sensación de alivio y relajación en zonas cansadas o sobreexigidas.',
+      'Tricomplejo botánico reconfortante con árnica, harpagofito y romero, ingredientes tradicionalmente utilizados para brindar sensación de alivio y relajación en zonas cansadas o sobreexigidas.',
     destacados: ['Árnica', 'Harpagofito', 'Romero', 'Hamamelis', 'Manzanilla', 'Caléndula', 'Aloe vera', 'Salvia', 'Jengibre'],
     ...fotos('balsamo-spray-de-arnica'),
     variantes: [],
