@@ -23,6 +23,8 @@
   --animate-photo-in: photo-in 1000ms var(--ease-soft) backwards;
   /* Solo fundido: lo usan las entradas de arriba con movimiento reducido */
   --animate-fade-in: fade-in 600ms ease-out backwards;
+  /* Fundido corto del contenido al cambiar de página (useFundidoDeRuta) */
+  --animate-ruta: fade-in 180ms ease-out backwards;
   /* Círculos del fondo del hero */
   --animate-float-slow: float-slow 18s ease-in-out infinite;
   --animate-float-slower: float-slower 22s ease-in-out infinite;

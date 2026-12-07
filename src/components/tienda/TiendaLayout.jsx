@@ -2,6 +2,7 @@ import { Component, Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { whatsappUrl } from '../../config.js'
 import { TIENDA } from '../../content.js'
+import { useFundidoDeRuta } from '../../hooks/useFundidoDeRuta.js'
 import { olvidarConsultas } from '../../hooks/useCatalogo.js'
 import Footer from '../Footer.jsx'
 import Header from '../Header.jsx'
@@ -73,6 +74,11 @@ function useSinDatosEstructuradosDeLaLanding() {
   }, [])
 }
 
+// La página entra con un fundido corto si se llegó navegando (el header y el footer quedan quietos)
+function Fundido({ children }) {
+  return <div className={useFundidoDeRuta()}>{children}</div>
+}
+
 /** Header + página (/tienda, /producto/:slug, no encontrado) + footer. */
 export default function TiendaLayout() {
   const { pathname } = useLocation()
@@ -82,11 +88,13 @@ export default function TiendaLayout() {
     <div className="flex min-h-screen flex-col bg-white font-sans text-slate-800 antialiased selection:bg-arbell-blue selection:text-white">
       <Header />
       <main className="flex-1">
-        {/* key: un error en una página no queda pegado al navegar a otra */}
+        {/* key: un error en una página no queda pegado al navegar a otra, y cada página entra con su fundido */}
         <ErrorTienda key={pathname}>
-          <Suspense fallback={<Cargando />}>
-            <Outlet />
-          </Suspense>
+          <Fundido>
+            <Suspense fallback={<Cargando />}>
+              <Outlet />
+            </Suspense>
+          </Fundido>
         </ErrorTienda>
       </main>
       <Footer />

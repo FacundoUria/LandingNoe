@@ -14,12 +14,14 @@ import SocialSection from '../components/SocialSection.jsx'
 import Footer from '../components/Footer.jsx'
 import WhatsAppFloat from '../components/WhatsAppFloat.jsx'
 import { SHOW_PRODUCTOS } from '../config.js'
+import { useFundidoDeRuta } from '../hooks/useFundidoDeRuta.js'
 import { useSeo } from '../hooks/useSeo.js'
 
 // La landing ("/"), tal cual era antes de sumar la tienda
 export default function Landing() {
   // Título y descripción de index.html (al volver desde la tienda)
   useSeo()
+  const fundido = useFundidoDeRuta()
 
   // Al llegar desde la tienda a una sección ("/#quienes-somos"), se baja hasta ella
   const { hash } = useLocation()
@@ -31,7 +33,7 @@ export default function Landing() {
     <div className="bg-white text-slate-800 font-sans min-h-screen antialiased selection:bg-arbell-blue selection:text-white">
       <PromoBar />
       <Header />
-      <main>
+      <main className={fundido}>
         <Hero />
         <LeadForm />
         <Evento />
