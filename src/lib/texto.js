@@ -29,7 +29,7 @@ export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 
 /**
  * ¿El producto tiene todas las palabras buscadas? (nombre, categoría, línea, etiqueta, presentación,
- * familia, "inspirada en", descripción, destacados, notas y variantes)
+ * familia, "inspirada en", descripción, destacados, notas, componentes y variantes)
  */
 export function coincideBusqueda(producto, busqueda) {
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean)
@@ -49,6 +49,7 @@ export function coincideBusqueda(producto, busqueda) {
       salida,
       corazon,
       fondo,
+      ...producto.componentes.flatMap((c) => [c.nombre, c.descripcion]),
       ...producto.variantes,
     ].join(' '),
   )

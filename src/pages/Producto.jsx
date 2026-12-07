@@ -92,16 +92,19 @@ function Datos({ producto }) {
   )
 }
 
-// Descripción, destacados (chips de ingredientes o atributos) y notas olfativas (salida, corazón y fondo).
-// Sin notas no hay pirámide.
+// Recuadro de la pirámide olfativa y de los componentes
+const BLOQUE = 'mt-5 rounded-2xl border border-arbell-blue/10 bg-arbell-soft p-4 sm:p-5'
+
+// Descripción, destacados (chips de ingredientes o atributos), pirámide olfativa (salida, corazón y fondo,
+// cada nivel con su aclaración) y componentes. Sin notas no hay pirámide; sin componentes, no hay bloque.
 function Descripcion({ producto }) {
-  const { notas } = producto
+  const { notas, componentes } = producto
   const filas = notas
     ? [
-        [P.salida, notas.salida],
-        [P.corazon, notas.corazon],
-        [P.fondo, notas.fondo],
-      ].filter(([, valor]) => valor)
+        [P.salida, P.salidaAyuda, notas.salida],
+        [P.corazon, P.corazonAyuda, notas.corazon],
+        [P.fondo, P.fondoAyuda, notas.fondo],
+      ].filter(([, , valor]) => valor)
     : []
   return (
     <>
@@ -121,15 +124,38 @@ function Descripcion({ producto }) {
         </ul>
       )}
       {filas.length > 0 && (
-        <section aria-labelledby="notas" className="mt-5 rounded-2xl border border-arbell-blue/10 bg-arbell-soft p-4 sm:p-5">
+        <section aria-labelledby="notas" className={BLOQUE}>
           <h2 id="notas" className="text-sm font-bold text-arbell-navy">
             {P.notas}
           </h2>
-          <dl className="mt-3 space-y-2.5">
-            {filas.map(([etiqueta, valor]) => (
-              <div key={etiqueta} className="grid grid-cols-[5rem_1fr] gap-3 text-sm sm:grid-cols-[5.5rem_1fr]">
-                <dt className="font-bold text-arbell-blue">{etiqueta}</dt>
-                <dd className="text-slate-700 first-letter:uppercase">{valor}</dd>
+          {/* De arriba hacia abajo, como se siente el perfume: una línea une los tres niveles */}
+          <dl className="mt-3 ml-1 space-y-3.5 border-l-2 border-arbell-blue/15 pl-4">
+            {filas.map(([etiqueta, ayuda, valor]) => (
+              <div key={etiqueta} className="relative text-sm">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[22px] top-1 size-2.5 rounded-full bg-arbell-blue ring-4 ring-arbell-soft"
+                />
+                <dt>
+                  <span className="font-bold text-arbell-blue">{etiqueta}</span>
+                  <span className="block text-xs text-slate-500">{ayuda}</span>
+                </dt>
+                <dd className="mt-1 text-slate-700 first-letter:uppercase">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {componentes.length > 0 && (
+        <section aria-labelledby="componentes" className={BLOQUE}>
+          <h2 id="componentes" className="text-sm font-bold text-arbell-navy">
+            {P.componentes}
+          </h2>
+          <dl className="mt-3 space-y-3">
+            {componentes.map(({ nombre, descripcion }) => (
+              <div key={nombre} className="text-sm">
+                <dt className="font-bold text-arbell-blue">{nombre}</dt>
+                {descripcion && <dd className="mt-0.5 text-slate-700 first-letter:uppercase">{descripcion}</dd>}
               </div>
             ))}
           </dl>

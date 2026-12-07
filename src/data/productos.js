@@ -20,6 +20,8 @@
 //   No confundir con "destacado" (sin s, más abajo).
 // - notas (opcional): { salida, corazon, fondo }, cada una como texto ('bergamota, manzana, lavanda').
 //   Sin notas, la página no muestra la pirámide.
+// - componentes (opcional): [{ nombre, descripcion }], bloque "Componentes" en la página del producto
+//   (ej. { nombre: 'Selenio', descripcion: 'Mineral antioxidante que…' }). Sin componentes no se muestra.
 // - imagen: foto grande en public/img/productos/, en .webp (ej. '/img/productos/noche-brava.webp').
 //   Con null se muestra un dibujo en su lugar.
 // - imagenChica: la misma foto en chico para la tarjeta y el carrito (ej. '/img/productos/noche-brava-chica.webp').
@@ -104,7 +106,8 @@ export const PRODUCTOS = [
     precio: 21900,
     presentacion: '30 ml',
     familia: 'Chipre floral',
-    descripcion: '', // TODO descripción
+    descripcion:
+      'Una fragancia floral con una salida fresca y frutal, un corazón de flores blancas y un fondo amaderado que aporta profundidad y personalidad.',
     notas: {
       salida: 'frutos rojos, bergamota',
       corazon: 'flor de azahar, flores blancas, notas verdes',
@@ -789,11 +792,27 @@ export const PRODUCTOS = [
     slug: 'bixa-orellana',
     nombre: 'Bixa Orellana',
     categoria: VERANO,
+    linea: 'Vitabell',
     precio: 19900,
     presentacion: '30 cápsulas',
     descripcion:
       'Suplemento dietario que prepara la piel desde el interior para lograr un bronceado más dorado, uniforme y duradero. Su combinación de bixa orellana, betacaroteno, vitamina C, selenio y cobre acompaña el proceso natural de bronceado y aporta antioxidantes.', // TODO texto oficial
     destacados: ['Bixa orellana', 'Betacaroteno', 'Vitamina C', 'Selenio', 'Cobre', 'Suplemento dietario'],
+    componentes: [
+      {
+        nombre: 'Vitamina C',
+        descripcion: 'Antioxidante que ayuda a neutralizar los radicales libres generados por la exposición solar.',
+      },
+      {
+        nombre: 'Selenio',
+        descripcion: 'Mineral antioxidante que contribuye a proteger las células frente al daño oxidativo.',
+      },
+      {
+        nombre: 'Cobre',
+        descripcion:
+          'Participa en los procesos relacionados con la pigmentación natural de la piel, ayudando a fijar y mantener el bronceado.',
+      },
+    ],
     ...fotos('bixa-orellana'),
     variantes: [],
     stock: true,

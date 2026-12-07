@@ -35,11 +35,18 @@ function leerVariantes(variantes = []) {
   return { nombres, fotos }
 }
 
+// Componentes: [{ nombre, descripcion }] con nombre; los que no tienen nombre se descartan
+function leerComponentes(componentes = []) {
+  return componentes
+    .map((c) => ({ nombre: texto(c?.nombre), descripcion: texto(c?.descripcion) }))
+    .filter((c) => c.nombre)
+}
+
 /**
  * Forma de producto que reciben los componentes:
  * { slug, nombre, categoria, categoriaSlug, linea, lineaSlug, etiqueta, precio (número o null), presentacion,
  *   familia, inspiradaEn, descripcion, destacados: string[], notas ({ salida, corazon, fondo } o null),
- *   imagen, imagenChica, variantes: string[], fotosVariantes: { [variante]: { imagen, imagenChica } },
+ *   componentes: [{ nombre, descripcion }], imagen, imagenChica, variantes: string[], fotosVariantes: { [variante]: { imagen, imagenChica } },
  *   stock, destacado }
  * Los textos opcionales que faltan llegan como ''.
  */
@@ -60,6 +67,7 @@ function normalizar(p) {
     descripcion: texto(p.descripcion),
     destacados: (p.destacados ?? []).map(texto).filter(Boolean),
     notas: leerNotas(p.notas),
+    componentes: leerComponentes(p.componentes),
     imagen: p.imagen || null,
     // Para la tarjeta y el carrito; si no hay versión chica, la grande
     imagenChica: p.imagenChica || p.imagen || null,

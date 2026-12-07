@@ -279,10 +279,16 @@ export const TIENDA = {
     presentacion: 'Presentación',
     // Lista de chips (ingredientes o atributos), para lectores de pantalla
     destacados: 'Destacados del producto',
-    notas: 'Notas olfativas',
+    // Pirámide olfativa: cada nivel con su aclaración debajo
+    notas: 'Pirámide olfativa',
     salida: 'Salida',
+    salidaAyuda: 'Lo primero que se siente',
     corazon: 'Corazón',
+    corazonAyuda: 'El alma del perfume',
     fondo: 'Fondo',
+    fondoAyuda: 'Lo que perdura en la piel',
+    // Bloque de componentes (suplementos): nombre y para qué sirve cada uno
+    componentes: 'Componentes',
     elegirOpcion: 'Elegí una opción',
     faltaOpcion: 'Elegí una opción para agregarlo al carrito.',
     cantidad: 'Cantidad',
