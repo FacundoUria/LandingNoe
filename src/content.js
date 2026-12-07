@@ -276,7 +276,9 @@ export const TIENDA = {
     // Datos debajo del nombre (se muestran los que el producto tenga)
     familia: 'Familia olfativa',
     inspiradaEn: 'Inspirada en',
-    contenido: 'Contenido',
+    presentacion: 'Presentación',
+    // Lista de chips (ingredientes o atributos), para lectores de pantalla
+    destacados: 'Destacados del producto',
     notas: 'Notas olfativas',
     salida: 'Salida',
     corazon: 'Corazón',

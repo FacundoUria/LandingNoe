@@ -8,11 +8,12 @@ import Cantidad from '../components/tienda/Cantidad.jsx'
 import FotoProducto from '../components/tienda/FotoProducto.jsx'
 import Icono from '../components/tienda/Icono.jsx'
 import NotaPrecio from '../components/tienda/NotaPrecio.jsx'
-import ProductCard from '../components/tienda/ProductCard.jsx'
+import ProductCard, { Etiqueta } from '../components/tienda/ProductCard.jsx'
 import { useCarrito } from '../context/carrito.js'
 import { useProducto, useProductos } from '../hooks/useCatalogo.js'
 import { useSacudida } from '../hooks/useSacudida.js'
 import { recortar, useSeo } from '../hooks/useSeo.js'
+import { fotosDeVariante } from '../services/productos.js'
 import { linkConsultaPrecio } from '../lib/pedido.js'
 import { volarAlCarrito } from '../lib/vueloAlCarrito.js'
 import { formatPrecio } from '../lib/texto.js'
@@ -71,12 +72,12 @@ function Migas({ producto }) {
   )
 }
 
-// Familia olfativa, "Inspirada en" y contenido, debajo del nombre (los que el producto tenga)
+// Familia olfativa, "Inspirada en" y presentación, debajo del nombre (los que el producto tenga)
 function Datos({ producto }) {
   const datos = [
     [P.familia, producto.familia],
     [P.inspiradaEn, producto.inspiradaEn],
-    [P.contenido, producto.contenido],
+    [P.presentacion, producto.presentacion],
   ].filter(([, valor]) => valor)
   if (!datos.length) return null
   return (
@@ -91,7 +92,8 @@ function Datos({ producto }) {
   )
 }
 
-// Descripción y notas olfativas (salida, corazón y fondo)
+// Descripción, destacados (chips de ingredientes o atributos) y notas olfativas (salida, corazón y fondo).
+// Sin notas no hay pirámide.
 function Descripcion({ producto }) {
   const { notas } = producto
   const filas = notas
@@ -105,6 +107,18 @@ function Descripcion({ producto }) {
     <>
       {producto.descripcion && (
         <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{producto.descripcion}</p>
+      )}
+      {producto.destacados.length > 0 && (
+        <ul aria-label={P.destacados} className="mt-4 flex flex-wrap gap-2">
+          {producto.destacados.map((d) => (
+            <li
+              key={d}
+              className="rounded-full border border-arbell-blue/15 bg-arbell-light/60 px-3 py-1 text-[13px] font-semibold text-arbell-dark"
+            >
+              {d}
+            </li>
+          ))}
+        </ul>
       )}
       {filas.length > 0 && (
         <section aria-labelledby="notas" className="mt-5 rounded-2xl border border-arbell-blue/10 bg-arbell-soft p-4 sm:p-5">
@@ -190,6 +204,13 @@ function Detalle({ producto }) {
     ...mismaCategoria.filter((p) => p.lineaSlug !== producto.lineaSlug),
   ].slice(0, 4)
   const sinPrecio = producto.precio == null
+  // Al elegir una variante con foto propia, la foto cambia
+  const { imagen } = fotosDeVariante(producto, variante)
+
+  // Las fotos de las variantes se piden de antemano: al elegir una, el cambio es inmediato
+  useEffect(() => {
+    for (const fotos of Object.values(producto.fotosVariantes)) new Image().src = fotos.imagen
+  }, [producto])
 
   useEffect(() => {
     if (!agregado) return
@@ -208,7 +229,7 @@ function Detalle({ producto }) {
     setAgregado(true)
     const foto = fotoRef.current?.getBoundingClientRect()
     const fotoALaVista = foto && foto.top + foto.height / 2 > 0 && foto.top + foto.height / 2 < window.innerHeight
-    volarAlCarrito(fotoALaVista ? fotoRef.current : botonRef.current, producto.imagen).then(() =>
+    volarAlCarrito(fotoALaVista ? fotoRef.current : botonRef.current, imagen).then(() =>
       agregar(producto, variante, cantidad, { abrirPanel: true }),
     )
   }
@@ -222,17 +243,25 @@ function Detalle({ producto }) {
       <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
         <div className="md:sticky md:top-24 md:self-start animate-photo-in">
           <div ref={fotoRef} className="relative aspect-square overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-            <FotoProducto carga="prioridad" src={producto.imagen} alt={producto.nombre} className={producto.stock ? '' : 'opacity-60 grayscale'} />
-            {producto.destacado && producto.stock && (
-              <span className="absolute left-3 top-3 rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
-                ★ {TIENDA.destacado}
-              </span>
-            )}
-            {!producto.stock && (
-              <span className="absolute left-3 top-3 rounded-full bg-arbell-navy px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm">
-                {P.sinStock}
-              </span>
-            )}
+            <FotoProducto
+              carga="prioridad"
+              src={imagen}
+              alt={variante ? `${producto.nombre} (${variante})` : producto.nombre}
+              className={producto.stock ? '' : 'opacity-60 grayscale'}
+            />
+            <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+              {producto.destacado && producto.stock && (
+                <span className="rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
+                  ★ {TIENDA.destacado}
+                </span>
+              )}
+              {producto.etiqueta && producto.stock && <Etiqueta grande texto={producto.etiqueta} />}
+              {!producto.stock && (
+                <span className="rounded-full bg-arbell-navy px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm">
+                  {P.sinStock}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

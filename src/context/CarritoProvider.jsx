@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { getProductos } from '../services/productos.js'
+import { fotosDeVariante, getProductos } from '../services/productos.js'
 import { CarritoContext, claveLinea } from './carrito.js'
 
 const STORAGE_KEY = 'bellissima:carrito:v1'
@@ -38,7 +38,8 @@ function reducer(lineas, accion) {
           slug: producto.slug,
           nombre: producto.nombre,
           variante,
-          imagen: producto.imagenChica,
+          // Miniatura: la foto de la variante elegida, si tiene
+          imagen: fotosDeVariante(producto, variante).imagenChica,
           precio: producto.precio,
           cantidad: limitar(cantidad),
         },
@@ -59,7 +60,7 @@ function reducer(lineas, accion) {
         const p = porSlug.get(l.slug)
         if (!p || p.precio == null) return []
         const varianteValida = !l.variante || p.variantes.includes(l.variante)
-        return [{ ...l, nombre: p.nombre, precio: p.precio, imagen: p.imagenChica, sinStock: !p.stock || !varianteValida }]
+        return [{ ...l, nombre: p.nombre, precio: p.precio, imagen: fotosDeVariante(p, l.variante).imagenChica, sinStock: !p.stock || !varianteValida }]
       })
     }
     default:

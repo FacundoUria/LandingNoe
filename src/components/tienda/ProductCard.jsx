@@ -17,8 +17,19 @@ const BOTON =
 const BOTON_AZUL = `${BOTON} border-transparent bg-arbell-blue text-white shadow-sm shadow-arbell-blue/20 hover:bg-[#006bb4] hover:shadow-md hover:shadow-arbell-blue/30`
 const BOTON_WHATSAPP = `${BOTON} border-transparent bg-emerald-500 text-center text-[13px] leading-tight text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-600 hover:shadow-md hover:shadow-emerald-500/30 sm:text-sm`
 
+/** Etiqueta del producto ("Promo"), sobre la foto en la tarjeta y en la página del producto. */
+export function Etiqueta({ texto, grande = false }) {
+  return (
+    <span
+      className={`inline-flex rounded-full bg-rose-500 font-extrabold uppercase tracking-wider text-white shadow-sm shadow-rose-500/30 ${grande ? 'px-2.5 py-1 text-[11px]' : 'px-2 py-0.5 text-[10px]'}`}
+    >
+      {texto}
+    </span>
+  )
+}
+
 /**
- * Tarjeta de la grilla: foto (con la línea como etiqueta), categoría, nombre, precio y "Agregar".
+ * Tarjeta de la grilla: foto (con la etiqueta y la línea encima), categoría, nombre, precio y "Agregar".
  * Sin precio: "Consultar precio" y "Consultar por WhatsApp". Titulo: h2 en /tienda, h3 en relacionados.
  */
 export default function ProductCard({ producto, Titulo = 'h2' }) {
@@ -63,7 +74,7 @@ export default function ProductCard({ producto, Titulo = 'h2' }) {
       >
         <FotoProducto src={producto.imagenChica} className="group-hover:scale-105" />
         {/* Etiquetas, una debajo de la otra: en una tarjeta angosta no entran lado a lado */}
-        {(producto.destacado || producto.linea) && (
+        {(producto.destacado || producto.etiqueta || producto.linea) && (
           <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
             {producto.destacado && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-arbell-navy shadow-sm">
@@ -73,6 +84,7 @@ export default function ProductCard({ producto, Titulo = 'h2' }) {
                 {TIENDA.destacado}
               </span>
             )}
+            {producto.etiqueta && <Etiqueta texto={producto.etiqueta} />}
             {producto.linea && (
               <span className="rounded-full border border-slate-200/80 bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 shadow-sm backdrop-blur-sm">
                 {producto.linea}
@@ -85,8 +97,13 @@ export default function ProductCard({ producto, Titulo = 'h2' }) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-arbell-blue">
           {producto.categoria}
-          {/* La etiqueta de la foto no se lee con lector de pantalla (el link de la foto está oculto) */}
-          {producto.linea && <span className="sr-only"> · {producto.linea}</span>}
+          {/* Las etiquetas de la foto no se leen con lector de pantalla (el link de la foto está oculto) */}
+          {[producto.linea, producto.etiqueta].filter(Boolean).map((t) => (
+            <span key={t} className="sr-only">
+              {' '}
+              · {t}
+            </span>
+          ))}
         </p>
         <Titulo className="mt-1 line-clamp-2 text-sm sm:text-[15px] font-bold leading-snug text-slate-800">
           <Link to={url} className="rounded-sm transition-colors duration-200 hover:text-arbell-blue">

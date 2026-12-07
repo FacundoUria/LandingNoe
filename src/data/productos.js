@@ -5,28 +5,38 @@
 // - slug: parte final de la URL (/producto/<slug>). Único, en minúsculas, sin tildes ni espacios.
 // - nombre: como se muestra en la tienda y en el pedido de WhatsApp.
 // - categoria: nombre de la categoría tal cual se muestra ("Fragancias masculinas"). Las pastillas de la
-//   tienda se arman solas con las categorías de los productos con stock.
+//   tienda se arman solas con las categorías de los productos con stock, en el orden en que aparecen en
+//   este archivo (por eso las categorías van en bloque y en el orden de la tienda).
 // - linea (opcional): subcategoría dentro de la categoría ("Inspiraciones", "Premium"). Al elegir una
 //   categoría aparecen pastillas con sus líneas, y en la tarjeta va como etiqueta chica.
+// - etiqueta (opcional): badge sobre la foto en la tarjeta y en la página del producto, ej. 'Promo'.
 // - precio: número sin puntos ni signo (15000 se muestra "$ 15.000"). Es de referencia.
 //   Con null se muestra "Consultar precio": el botón pasa a "Consultar por WhatsApp" y no va al carrito.
-// - contenido (opcional): tamaño, ej. '50 ml'.
+// - presentacion (opcional): tamaño o formato, ej. '50 ml', '100 g', '30 cápsulas'. Con null no se muestra.
 // - familia (opcional): familia olfativa, ej. 'Amaderada especiada'.
 // - inspiradaEn (opcional): perfume de referencia, ej. '9PM de Afnan'.
 // - descripcion: texto de la página del producto.
+// - destacados (opcional): chips en la página del producto, ingredientes o atributos (ej. ['Árnica', 'Romero']).
+//   No confundir con "destacado" (sin s, más abajo).
 // - notas (opcional): { salida, corazon, fondo }, cada una como texto ('bergamota, manzana, lavanda').
+//   Sin notas, la página no muestra la pirámide.
 // - imagen: foto grande en public/img/productos/, en .webp (ej. '/img/productos/noche-brava.webp').
 //   Con null se muestra un dibujo en su lugar.
 // - imagenChica: la misma foto en chico para la tarjeta y el carrito (ej. '/img/productos/noche-brava-chica.webp').
-// - variantes: opciones a elegir, mismo precio (ej. ['Rosa', 'Nude']). Vacío = sin opciones.
+// - variantes: opciones a elegir, mismo precio (ej. ['Rosa', 'Nude']). Vacío = sin opciones. Una variante
+//   con foto propia va como { nombre: 'Celeste', imagen, imagenChica }: al elegirla cambia la foto.
 // - stock: con false no aparece en /tienda y su página dice "Sin stock por ahora".
 // - destacado: con true va primero en la tienda, con la etiqueta "Destacado".
 // - ejemplo: con true es un producto de muestra: se ve con `npm run dev`, nunca en el sitio publicado.
 //   Los productos reales no llevan este campo.
 //
 // Fotos: fondo blanco y el producto centrado ocupando el 86 % del cuadrado, en 1000 px (imagen) y 600 px
-// (imagenChica). Los originales quedan en referencias/ (no se publica).
+// (imagenChica). Las fotos de ambiente (fondo de color) van enteras. Los originales quedan en referencias/
+// (no se publica).
+//
+// Datos que faltan: marcados con // TODO en el mismo dato.
 
+const FRAGANCIAS_FEMENINAS = 'Fragancias femeninas'
 const FRAGANCIAS_MASCULINAS = 'Fragancias masculinas'
 
 // Rutas de la foto grande y la chica de un producto
@@ -35,7 +45,185 @@ const fotos = (slug) => ({
   imagenChica: `/img/productos/${slug}-chica.webp`,
 })
 
+// Diva Heaven y su promo comparten las notas
+const NOTAS_DIVA_HEAVEN = {
+  salida: 'mandarina, bergamota, melocotón blanco',
+  corazon: 'lirio blanco, muguete, jazmín',
+  fondo: 'vainilla, vetiver, ámbar, musk',
+}
+
 export const PRODUCTOS = [
+  // ══ FRAGANCIAS FEMENINAS ═══════════════════════════════════════════════════════════════════════
+
+  // ── Línea Premium ──────────────────────────────────────────────────────────────────────────────
+  {
+    slug: 'aura-pearl-eau-de-parfum',
+    nombre: 'Aura Pearl Eau de Parfum',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 21900,
+    presentacion: '30 ml',
+    familia: 'Ámbar floral',
+    descripcion:
+      'La expresión de su calma. Aura Pearl representa a la mamá serena, elegante y equilibrada, que transmite paz, armonía y confianza incluso en los momentos más intensos. Su personalidad suave, cremosa y refinada combina frutas luminosas, flores delicadas y notas cálidas que envuelven la piel con una sensación de confort.',
+    notas: {
+      salida: 'frambuesa, pera, bergamota, limón',
+      corazon: 'jazmín, rosa, crema de vainilla, leche de coco',
+      fondo: 'vainilla, almizcle, sándalo',
+    },
+    ...fotos('aura-pearl-eau-de-parfum'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'aura-sun-eau-de-parfum',
+    nombre: 'Aura Sun Eau de Parfum',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 21900,
+    presentacion: '30 ml',
+    familia: 'Aromática',
+    descripcion:
+      'La expresión de su fuerza. Aura Sun representa a la mamá alegre, positiva, activa y luminosa, que impulsa, motiva y contagia energía. Combina la frescura de las notas cítricas con matices aromáticos y especiados, un corazón floral y cremoso, y un fondo cálido y envolvente.',
+    notas: {
+      salida: 'notas cítricas, cardamomo, coco, lavanda, cacao, jengibre',
+      corazon: 'damasco, muguet, vainilla',
+      fondo: 'vainilla, almizcle, sándalo, notas balsámicas',
+    },
+    ...fotos('aura-sun-eau-de-parfum'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'aura-rose-eau-de-parfum',
+    nombre: 'Aura Rose Eau de Parfum',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 21900,
+    presentacion: '30 ml',
+    familia: 'Chipre floral',
+    descripcion: '', // TODO descripción
+    notas: {
+      salida: 'frutos rojos, bergamota',
+      corazon: 'flor de azahar, flores blancas, notas verdes',
+      fondo: 'patchouli, madera de oud, roble',
+    },
+    ...fotos('aura-rose-eau-de-parfum'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'love-belle',
+    nombre: 'Love Belle',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 22900,
+    presentacion: '50 ml',
+    familia: 'Chipre floral',
+    descripcion:
+      'Dulce y romántica, con un toque floral y frutal. Ideal para mujeres que buscan un aroma suave y delicado que resalte su feminidad.',
+    notas: {
+      salida: 'cassis, limón, bergamota y pera',
+      corazon: 'rosa turca, jazmín de la India y geranio',
+      fondo: 'musk y vainilla',
+    },
+    ...fotos('love-belle'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'woman',
+    nombre: 'Woman',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 22900,
+    presentacion: null, // TODO presentación
+    familia: 'Floral',
+    descripcion:
+      'Aroma clásico y femenino, ideal para mujeres seguras y elegantes. Perfecta para cualquier ocasión, resaltando la feminidad con su toque floral y delicado.',
+    notas: {
+      salida: 'bergamota, mandarina, flor del durazno, ylang ylang',
+      corazon: 'rosa, jazmín, tuberosa, flor del naranjo',
+      fondo: 'vainilla, cedro, sándalo y musk',
+    },
+    ...fotos('woman'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'diva-heaven',
+    nombre: 'Diva Heaven',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 19900,
+    presentacion: '65 ml',
+    familia: 'Floral ambarado',
+    descripcion: 'Evoca una sensación de libertad y frescura con cada nota.',
+    notas: NOTAS_DIVA_HEAVEN,
+    ...fotos('diva-heaven'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'intense',
+    nombre: 'Intense',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 44900,
+    presentacion: '65 ml',
+    familia: 'Ámbar floral',
+    descripcion:
+      'Una fragancia poderosa y seductora, con notas orientales y florales. Ideal para mujeres que buscan un perfume duradero y envolvente para ocasiones especiales.',
+    notas: {
+      salida: 'bergamota, naranja tangerina y pera',
+      corazon: 'flor de azahar del naranjo, neroli, jazmín sambac',
+      fondo: 'vainilla bourbon, almizcle blanco, ámbar, benjuí',
+    },
+    ...fotos('intense'),
+    variantes: [],
+    stock: true,
+  },
+  {
+    slug: 'promo-diva-heaven-fragancia-deo',
+    nombre: 'Promo Diva Heaven Fragancia + Deo',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    etiqueta: 'Promo',
+    precio: 29900,
+    familia: 'Floral ambarado',
+    descripcion:
+      'Fragancia Diva Heaven + spray corporal deo. Evoca una sensación de libertad y frescura con cada nota.',
+    notas: NOTAS_DIVA_HEAVEN,
+    ...fotos('promo-diva-heaven-celeste'),
+    // TODO confirmar las fotos: el deo de la foto "Dorada" dice "Diva Gold Deo", no "Diva Heaven"
+    variantes: [
+      { nombre: 'Celeste', ...fotos('promo-diva-heaven-celeste') },
+      { nombre: 'Dorada', ...fotos('promo-diva-heaven-dorada') },
+    ],
+    stock: true,
+  },
+  {
+    slug: 'pandora',
+    nombre: 'Pandora',
+    categoria: FRAGANCIAS_FEMENINAS,
+    linea: 'Premium',
+    precio: 44900,
+    presentacion: '90 ml',
+    familia: 'Ámbar floral',
+    descripcion:
+      'Desde su primer acorde, Pandora despierta los sentidos con un fulgor inesperado de naranjas y especias. En su corazón revela una feminidad intensa y moderna, cargada de flores y matices. Su estela perdura como un embrujo suave y adictivo, imposible de olvidar.',
+    notas: {
+      salida: 'naranja sanguínea, jengibre, azafrán, notas cremosas',
+      corazon: 'jazmín, hoja del pimiento, tuberosa',
+      fondo: 'vetiver, musgo, sándalo, cedro, ámbar gris',
+    },
+    ...fotos('pandora'),
+    variantes: [],
+    stock: true,
+  },
+
+  // ══ FRAGANCIAS MASCULINAS ══════════════════════════════════════════════════════════════════════
+
   // ── Línea Inspiraciones (50 ml) ──────────────────────────────────────────────────────────────────
   {
     slug: 'simil-invicto',
@@ -43,7 +231,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     descripcion: '', // TODO descripción
     notas: {
       salida: 'pomelo, notas marinas y mandarina',
@@ -60,7 +248,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Ámbar aromático amaderado',
     inspiradaEn: '9PM de Afnan',
     descripcion:
@@ -80,7 +268,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Amaderada especiada',
     inspiradaEn: 'Club de Nuit Intense Man de Armaf',
     descripcion:
@@ -100,7 +288,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: null,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     descripcion:
       'El perfume del hombre que vive desde el corazón. Fuerza, pasión, autenticidad: así huele la lealtad. No deja huella en la piel, la deja en los demás. Luz, café y maderas: un carácter que no se explica, se siente.',
     ...fotos('simil-dg-devotion-men'),
@@ -113,7 +301,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Amaderada especiada',
     descripcion:
       'Una fragancia intensa y especiada que evoca libertad y fuerza. Ideal para el hombre aventurero y decidido, con una mezcla amaderada que deja una estela inolvidable. Perfecta para usar tanto de día como de noche.',
@@ -127,7 +315,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: null,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Cítrico aromático',
     descripcion:
       'Una fragancia que combina frescura y sensualidad en un solo aroma. Ideal para quienes buscan un perfume ligero y refrescante, con notas cítricas y florales que se adaptan a cualquier momento del día.',
@@ -141,7 +329,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Amaderada oriental',
     descripcion:
       'Una apertura vigorosa, fresca y estimulante que transmite claridad mental, decisión y energía. En el corazón, una masculinidad matizada con profundidad que invita a descubrir un poquito más. Cierra con una estela rica, sensual y persistente.',
@@ -160,7 +348,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Amaderada especiada',
     descripcion:
       'Una fragancia que transmite elegancia, seguridad y una masculinidad sofisticada con un toque actual y magnético. La frescura aromática y las especias cálidas se combinan con maderas intensas para crear un aroma moderno, seductor y con mucha presencia.',
@@ -179,7 +367,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Oriental especiada',
     inspiradaEn: 'Asad de Lattafa',
     descripcion:
@@ -199,7 +387,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     descripcion: '',
     notas: {
       salida: 'limón siciliano, naranja sanguina, bayas de enebro, cítricos',
@@ -217,7 +405,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Inspiraciones',
     precio: 16900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     descripcion: '',
     notas: {
       salida: 'toronja, menta y mandarina roja',
@@ -236,7 +424,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 49900,
-    contenido: '100 ml',
+    presentacion: '100 ml',
     familia: 'Oriental vainilla',
     descripcion:
       'Una fragancia envolvente que combina elegancia y profundidad. Sofisticada, moderna y de gran duración, perfecta para marcar presencia en cada momento.',
@@ -250,7 +438,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 99900,
-    contenido: '100 ml',
+    presentacion: '100 ml',
     familia: 'Ámbar fougère',
     descripcion: 'Una fragancia que combina frescura, elegancia y calidez en una composición moderna y sofisticada.',
     notas: {
@@ -268,7 +456,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 24900,
-    contenido: '150 ml',
+    presentacion: '150 ml',
     familia: 'Ámbar fougère',
     descripcion:
       'Inspirado en la fragancia de Leo Messi, combina frescura, elegancia y confianza en una esencia que te acompaña todo el día.',
@@ -287,7 +475,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 29900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Aromática fougère',
     descripcion:
       'Un aroma masculino que remite a zonas boscosas y agrestes. Un escape personal que transporta a momentos de aventura, calma y claridad.',
@@ -306,7 +494,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 29900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Amaderada',
     descripcion:
       'Una combinación única de notas que evocan masculinidad y encanto seductor. Los cítricos despiertan los sentidos, el abeto y el petit grain aportan un toque estimulante, y el romero y la salvia suman una nota fresca y enérgica.',
@@ -325,7 +513,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 29900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     descripcion:
       'Pensado para el hombre que busca equilibrio: sofisticado sin esfuerzo, ambicioso y auténtico. Combina notas frutales y amaderadas con acentos ahumados y terrosos; abre con acordes jugosos y se asienta en una base rica, fresca y cálida a la vez.',
     ...fotos('quantum-eau-de-parfum'),
@@ -338,7 +526,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_MASCULINAS,
     linea: 'Premium',
     precio: 29900,
-    contenido: '50 ml',
+    presentacion: '50 ml',
     familia: 'Oriental especiada',
     descripcion: 'Una expresión de individualidad y audacia, diseñada para hombres que buscan destacarse.',
     notas: {

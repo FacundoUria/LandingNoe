@@ -21,14 +21,30 @@ function leerNotas(notas) {
   return limpias.salida || limpias.corazon || limpias.fondo ? limpias : null
 }
 
+// Variantes: cada una es un texto ('Rosa') o { nombre, imagen, imagenChica } si tiene foto propia.
+// Devuelve los nombres y las fotos por nombre: { nombres: string[], fotos: { [nombre]: { imagen, imagenChica } } }
+function leerVariantes(variantes = []) {
+  const nombres = []
+  const fotos = {}
+  for (const v of variantes) {
+    const nombre = texto(typeof v === 'string' ? v : v?.nombre)
+    if (!nombre) continue
+    nombres.push(nombre)
+    if (typeof v === 'object' && v.imagen) fotos[nombre] = { imagen: v.imagen, imagenChica: v.imagenChica || v.imagen }
+  }
+  return { nombres, fotos }
+}
+
 /**
  * Forma de producto que reciben los componentes:
- * { slug, nombre, categoria, categoriaSlug, linea, lineaSlug, precio (número o null), contenido, familia,
- *   inspiradaEn, descripcion, notas ({ salida, corazon, fondo } o null), imagen, imagenChica,
- *   variantes: string[], stock, destacado }
+ * { slug, nombre, categoria, categoriaSlug, linea, lineaSlug, etiqueta, precio (número o null), presentacion,
+ *   familia, inspiradaEn, descripcion, destacados: string[], notas ({ salida, corazon, fondo } o null),
+ *   imagen, imagenChica, variantes: string[], fotosVariantes: { [variante]: { imagen, imagenChica } },
+ *   stock, destacado }
  * Los textos opcionales que faltan llegan como ''.
  */
 function normalizar(p) {
+  const variantes = leerVariantes(p.variantes)
   return {
     slug: String(p.slug),
     nombre: texto(p.nombre),
@@ -36,20 +52,28 @@ function normalizar(p) {
     categoriaSlug: slugificar(p.categoria ?? ''),
     linea: texto(p.linea),
     lineaSlug: slugificar(p.linea ?? ''),
+    etiqueta: texto(p.etiqueta),
     precio: leerPrecio(p.precio),
-    contenido: texto(p.contenido),
+    presentacion: texto(p.presentacion),
     familia: texto(p.familia),
     inspiradaEn: texto(p.inspiradaEn),
     descripcion: texto(p.descripcion),
+    destacados: (p.destacados ?? []).map(texto).filter(Boolean),
     notas: leerNotas(p.notas),
     imagen: p.imagen || null,
     // Para la tarjeta y el carrito; si no hay versión chica, la grande
     imagenChica: p.imagenChica || p.imagen || null,
-    variantes: (p.variantes ?? []).map((v) => String(v).trim()).filter(Boolean),
+    variantes: variantes.nombres,
+    fotosVariantes: variantes.fotos,
     // Si falta el dato, cuenta como que hay stock
     stock: p.stock !== false,
     destacado: p.destacado === true,
   }
+}
+
+/** Fotos del producto con la variante elegida: las de la variante si tiene, si no las del producto. */
+export function fotosDeVariante(producto, variante) {
+  return producto.fotosVariantes?.[variante] ?? { imagen: producto.imagen, imagenChica: producto.imagenChica }
 }
 
 // Los productos de muestra (ejemplo: true) solo existen en desarrollo: en el sitio publicado (build de

@@ -28,8 +28,8 @@ export const formatPrecio = (n) => ars.format(n)
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 
 /**
- * ¿El producto tiene todas las palabras buscadas? (nombre, categoría, línea, contenido, familia,
- * "inspirada en", descripción, notas y variantes)
+ * ¿El producto tiene todas las palabras buscadas? (nombre, categoría, línea, etiqueta, presentación,
+ * familia, "inspirada en", descripción, destacados, notas y variantes)
  */
 export function coincideBusqueda(producto, busqueda) {
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean)
@@ -40,10 +40,12 @@ export function coincideBusqueda(producto, busqueda) {
       producto.nombre,
       producto.categoria,
       producto.linea,
-      producto.contenido,
+      producto.etiqueta,
+      producto.presentacion,
       producto.familia,
       producto.inspiradaEn,
       producto.descripcion,
+      ...producto.destacados,
       salida,
       corazon,
       fondo,
