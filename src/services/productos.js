@@ -5,19 +5,46 @@
 // async y devuelven siempre la misma forma de producto (ver normalizar).
 import { slugificar } from '../lib/texto.js'
 
+const texto = (valor) => String(valor ?? '').trim()
+
+// Sin precio (null, vacío o 0): null, que se muestra "Consultar precio" y no se puede agregar al carrito
+function leerPrecio(valor) {
+  if (valor == null || valor === '') return null
+  const precio = Number(valor)
+  return Number.isFinite(precio) && precio > 0 ? precio : null
+}
+
+// Notas olfativas: { salida, corazon, fondo } con las que tengan texto, o null si no hay ninguna
+function leerNotas(notas) {
+  if (!notas) return null
+  const limpias = { salida: texto(notas.salida), corazon: texto(notas.corazon), fondo: texto(notas.fondo) }
+  return limpias.salida || limpias.corazon || limpias.fondo ? limpias : null
+}
+
 /**
  * Forma de producto que reciben los componentes:
- * { slug, nombre, categoria, categoriaSlug, precio, descripcion, imagen, variantes: string[], stock, destacado }
+ * { slug, nombre, categoria, categoriaSlug, linea, lineaSlug, precio (número o null), contenido, familia,
+ *   inspiradaEn, descripcion, notas ({ salida, corazon, fondo } o null), imagen, imagenChica,
+ *   variantes: string[], stock, destacado }
+ * Los textos opcionales que faltan llegan como ''.
  */
 function normalizar(p) {
   return {
     slug: String(p.slug),
-    nombre: String(p.nombre ?? '').trim(),
-    categoria: String(p.categoria ?? '').trim(),
+    nombre: texto(p.nombre),
+    categoria: texto(p.categoria),
     categoriaSlug: slugificar(p.categoria ?? ''),
-    precio: Number(p.precio) || 0,
-    descripcion: String(p.descripcion ?? '').trim(),
+    linea: texto(p.linea),
+    lineaSlug: slugificar(p.linea ?? ''),
+    precio: leerPrecio(p.precio),
+    contenido: texto(p.contenido),
+    familia: texto(p.familia),
+    inspiradaEn: texto(p.inspiradaEn),
+    descripcion: texto(p.descripcion),
+    notas: leerNotas(p.notas),
     imagen: p.imagen || null,
+    // Para la tarjeta y el carrito; si no hay versión chica, la grande
+    imagenChica: p.imagenChica || p.imagen || null,
     variantes: (p.variantes ?? []).map((v) => String(v).trim()).filter(Boolean),
     // Si falta el dato, cuenta como que hay stock
     stock: p.stock !== false,
@@ -50,15 +77,25 @@ export async function getProducto(slug) {
   return todos.find((p) => p.slug === slug) ?? null
 }
 
-/** Categorías con al menos un producto con stock, en el orden en que aparecen: [{ slug, nombre, cantidad }] */
+/**
+ * Categorías con al menos un producto con stock, en el orden en que aparecen, cada una con sus líneas
+ * (también en orden de aparición): [{ slug, nombre, cantidad, lineas: [{ slug, nombre, cantidad }] }]
+ */
 export async function getCategorias() {
   const todos = await leerTodos()
   const categorias = new Map()
   for (const p of todos) {
     if (!p.stock || !p.categoriaSlug) continue
-    const actual = categorias.get(p.categoriaSlug)
-    if (actual) actual.cantidad += 1
-    else categorias.set(p.categoriaSlug, { slug: p.categoriaSlug, nombre: p.categoria, cantidad: 1 })
+    let categoria = categorias.get(p.categoriaSlug)
+    if (!categoria) {
+      categoria = { slug: p.categoriaSlug, nombre: p.categoria, cantidad: 0, lineas: new Map() }
+      categorias.set(p.categoriaSlug, categoria)
+    }
+    categoria.cantidad += 1
+    if (!p.lineaSlug) continue
+    const linea = categoria.lineas.get(p.lineaSlug)
+    if (linea) linea.cantidad += 1
+    else categoria.lineas.set(p.lineaSlug, { slug: p.lineaSlug, nombre: p.linea, cantidad: 1 })
   }
-  return [...categorias.values()]
+  return [...categorias.values()].map((c) => ({ ...c, lineas: [...c.lineas.values()] }))
 }

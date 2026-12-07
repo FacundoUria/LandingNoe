@@ -25,7 +25,8 @@ function reducer(lineas, accion) {
   switch (accion.tipo) {
     case 'agregar': {
       const { producto, variante = null, cantidad = 1 } = accion
-      if (!producto.stock) return lineas
+      // Sin stock o sin precio ("Consultar precio") no se puede pedir desde el carrito
+      if (!producto.stock || producto.precio == null) return lineas
       const clave = claveLinea(producto.slug, variante)
       if (lineas.some((l) => l.clave === clave)) {
         return lineas.map((l) => (l.clave === clave ? { ...l, cantidad: limitar(l.cantidad + cantidad) } : l))
@@ -37,7 +38,7 @@ function reducer(lineas, accion) {
           slug: producto.slug,
           nombre: producto.nombre,
           variante,
-          imagen: producto.imagen,
+          imagen: producto.imagenChica,
           precio: producto.precio,
           cantidad: limitar(cantidad),
         },
@@ -50,14 +51,15 @@ function reducer(lineas, accion) {
     case 'vaciar':
       return []
     case 'sincronizar': {
-      // Al abrir la página: precio, nombre y foto al día con los productos. Si un producto ya no existe se
-      // saca; si se quedó sin stock (o ya no tiene la variante elegida) queda marcado y no va en el pedido.
+      // Al abrir la página: precio, nombre y foto al día con los productos. Si un producto ya no existe (o
+      // pasó a "Consultar precio") se saca; si se quedó sin stock (o ya no tiene la variante elegida) queda
+      // marcado y no va en el pedido.
       const porSlug = new Map(accion.productos.map((p) => [p.slug, p]))
       return lineas.flatMap((l) => {
         const p = porSlug.get(l.slug)
-        if (!p) return []
+        if (!p || p.precio == null) return []
         const varianteValida = !l.variante || p.variantes.includes(l.variante)
-        return [{ ...l, nombre: p.nombre, precio: p.precio, imagen: p.imagen, sinStock: !p.stock || !varianteValida }]
+        return [{ ...l, nombre: p.nombre, precio: p.precio, imagen: p.imagenChica, sinStock: !p.stock || !varianteValida }]
       })
     }
     default:

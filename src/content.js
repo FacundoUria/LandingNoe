@@ -241,9 +241,14 @@ export const TIENDA = {
   firma: '— Mary y Noe ♡',
   buscador: 'Buscá un producto',
   todas: 'Todas',
+  // Primera pastilla de las líneas de una categoría
+  todasLineas: 'Todas las líneas',
   limpiar: 'Limpiar filtros',
   // Debajo de cada precio (tarjetas, página del producto y carrito)
   notaPrecio: 'Precio de referencia · se confirma por WhatsApp',
+  // Productos sin precio cargado: en lugar del precio y del botón de agregar
+  consultarPrecio: 'Consultar precio',
+  consultarWhatsapp: 'Consultar por WhatsApp',
   destacado: 'Destacado',
   agregar: 'Agregar',
   agregado: '¡Agregado!',
@@ -268,6 +273,14 @@ export const TIENDA = {
     catalogo: 'Ver el catálogo completo',
   },
   producto: {
+    // Datos debajo del nombre (se muestran los que el producto tenga)
+    familia: 'Familia olfativa',
+    inspiradaEn: 'Inspirada en',
+    contenido: 'Contenido',
+    notas: 'Notas olfativas',
+    salida: 'Salida',
+    corazon: 'Corazón',
+    fondo: 'Fondo',
     elegirOpcion: 'Elegí una opción',
     faltaOpcion: 'Elegí una opción para agregarlo al carrito.',
     cantidad: 'Cantidad',

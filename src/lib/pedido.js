@@ -28,3 +28,6 @@ export function armarMensajePedido(lineas) {
 
 /** Link de wa.me con el pedido ya escrito. */
 export const linkPedido = (lineas) => whatsappUrl(armarMensajePedido(lineas))
+
+/** Productos sin precio: consulta por WhatsApp con el nombre del producto. */
+export const linkConsultaPrecio = (producto) => whatsappUrl(`¡Hola! Quería consultar el precio de ${producto.nombre}.`)

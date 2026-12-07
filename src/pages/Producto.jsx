@@ -13,6 +13,7 @@ import { useCarrito } from '../context/carrito.js'
 import { useProducto, useProductos } from '../hooks/useCatalogo.js'
 import { useSacudida } from '../hooks/useSacudida.js'
 import { recortar, useSeo } from '../hooks/useSeo.js'
+import { linkConsultaPrecio } from '../lib/pedido.js'
 import { volarAlCarrito } from '../lib/vueloAlCarrito.js'
 import { formatPrecio } from '../lib/texto.js'
 import Pop from '../components/Pop.jsx'
@@ -48,10 +49,95 @@ function Migas({ producto }) {
                 {producto.categoria}
               </Link>
             </li>
+            {producto.linea && (
+              <>
+                <li aria-hidden="true" className="text-slate-300">
+                  /
+                </li>
+                <li>
+                  <Link
+                    to={`/tienda?cat=${producto.categoriaSlug}&linea=${producto.lineaSlug}`}
+                    className="link-underline rounded-sm hover:text-arbell-blue"
+                  >
+                    {producto.linea}
+                  </Link>
+                </li>
+              </>
+            )}
           </>
         )}
       </ol>
     </nav>
+  )
+}
+
+// Familia olfativa, "Inspirada en" y contenido, debajo del nombre (los que el producto tenga)
+function Datos({ producto }) {
+  const datos = [
+    [P.familia, producto.familia],
+    [P.inspiradaEn, producto.inspiradaEn],
+    [P.contenido, producto.contenido],
+  ].filter(([, valor]) => valor)
+  if (!datos.length) return null
+  return (
+    <dl className="mt-3 space-y-1 text-sm sm:text-[15px]">
+      {datos.map(([etiqueta, valor]) => (
+        <div key={etiqueta} className="flex flex-wrap gap-x-1.5">
+          <dt className="text-slate-500">{etiqueta}:</dt>
+          <dd className="font-semibold text-slate-800">{valor}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+// Descripción y notas olfativas (salida, corazón y fondo)
+function Descripcion({ producto }) {
+  const { notas } = producto
+  const filas = notas
+    ? [
+        [P.salida, notas.salida],
+        [P.corazon, notas.corazon],
+        [P.fondo, notas.fondo],
+      ].filter(([, valor]) => valor)
+    : []
+  return (
+    <>
+      {producto.descripcion && (
+        <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{producto.descripcion}</p>
+      )}
+      {filas.length > 0 && (
+        <section aria-labelledby="notas" className="mt-5 rounded-2xl border border-arbell-blue/10 bg-arbell-soft p-4 sm:p-5">
+          <h2 id="notas" className="text-sm font-bold text-arbell-navy">
+            {P.notas}
+          </h2>
+          <dl className="mt-3 space-y-2.5">
+            {filas.map(([etiqueta, valor]) => (
+              <div key={etiqueta} className="grid grid-cols-[5rem_1fr] gap-3 text-sm sm:grid-cols-[5.5rem_1fr]">
+                <dt className="font-bold text-arbell-blue">{etiqueta}</dt>
+                <dd className="text-slate-700 first-letter:uppercase">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </>
+  )
+}
+
+// Sin precio: en lugar de cantidad y "Agregar al carrito", la consulta por WhatsApp con el nombre del producto
+function ConsultarPrecio({ producto }) {
+  return (
+    <a
+      href={linkConsultaPrecio(producto)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-6 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-[0.96]"
+    >
+      <WhatsAppIcon className="w-5 h-5" />
+      {TIENDA.consultarWhatsapp}
+      <span className="sr-only"> (se abre en otra pestaña)</span>
+    </a>
   )
 }
 
@@ -97,8 +183,13 @@ function Detalle({ producto }) {
       : `${producto.nombre}: sin stock por ahora. Consultanos por WhatsApp.`,
   })
 
-  // Relacionados: otros de la misma categoría con stock
-  const relacionados = todos.filter((p) => p.categoriaSlug === producto.categoriaSlug && p.slug !== producto.slug).slice(0, 4)
+  // Relacionados: otros de la misma categoría con stock, primero los de la misma línea
+  const mismaCategoria = todos.filter((p) => p.categoriaSlug === producto.categoriaSlug && p.slug !== producto.slug)
+  const relacionados = [
+    ...mismaCategoria.filter((p) => p.lineaSlug === producto.lineaSlug),
+    ...mismaCategoria.filter((p) => p.lineaSlug !== producto.lineaSlug),
+  ].slice(0, 4)
+  const sinPrecio = producto.precio == null
 
   useEffect(() => {
     if (!agregado) return
@@ -147,20 +238,27 @@ function Detalle({ producto }) {
 
         <div className="animate-fade-up [animation-delay:120ms]">
           {producto.categoria && (
-            <p className="text-xs font-bold uppercase tracking-wider text-arbell-blue">{producto.categoria}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-arbell-blue">
+              {[producto.categoria, producto.linea].filter(Boolean).join(' · ')}
+            </p>
           )}
           <h1 className="mt-1 text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight text-arbell-navy text-balance">
             {producto.nombre}
           </h1>
+          <Datos producto={producto} />
 
-          {producto.stock ? (
+          {producto.stock && sinPrecio ? (
             <>
-              <p className="mt-3 text-3xl font-black tracking-tight text-arbell-navy">{formatPrecio(producto.precio)}</p>
+              <p className="mt-4 text-2xl sm:text-3xl font-black tracking-tight text-arbell-navy">{TIENDA.consultarPrecio}</p>
+              <Descripcion producto={producto} />
+              <ConsultarPrecio producto={producto} />
+            </>
+          ) : producto.stock ? (
+            <>
+              <p className="mt-4 text-3xl font-black tracking-tight text-arbell-navy">{formatPrecio(producto.precio)}</p>
               <NotaPrecio className="mt-0.5 text-xs" />
 
-              {producto.descripcion && (
-                <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{producto.descripcion}</p>
-              )}
+              <Descripcion producto={producto} />
 
               {tieneVariantes && (
                 <fieldset id="variantes" className="mt-6 scroll-mt-24">
@@ -229,9 +327,7 @@ function Detalle({ producto }) {
           ) : (
             <>
               <SinStock producto={producto} />
-              {producto.descripcion && (
-                <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{producto.descripcion}</p>
-              )}
+              <Descripcion producto={producto} />
             </>
           )}
         </div>

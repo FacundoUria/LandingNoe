@@ -19,6 +19,14 @@ const PILDORA =
 const PILDORA_ACTIVA = `${PILDORA} border-arbell-blue bg-arbell-blue text-white shadow-sm shadow-arbell-blue/25`
 const PILDORA_INACTIVA = `${PILDORA} border-slate-200 bg-white text-slate-700 hover:border-arbell-blue/40 hover:text-arbell-blue`
 
+// Líneas de la categoría elegida: un escalón más chicas que las categorías
+const PILDORA_LINEA =
+  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition duration-200 active:scale-[0.96]'
+const LINEA_ACTIVA = `${PILDORA_LINEA} border-arbell-navy bg-arbell-navy text-white shadow-sm shadow-arbell-navy/20`
+const LINEA_INACTIVA = `${PILDORA_LINEA} border-slate-200 bg-arbell-soft text-slate-600 hover:border-arbell-blue/40 hover:text-arbell-blue`
+const FILA_PILDORAS =
+  'custom-scroll -mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 sm:-mx-4 sm:px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0'
+
 const BOTON_WHATSAPP =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 active:scale-[0.96]'
 
@@ -99,28 +107,62 @@ export default function Tienda() {
   const [params, setParams] = useSearchParams()
   const inputRef = useRef(null)
 
-  // Filtros en la URL: ?cat=<slug de la categoría>&buscar=<texto>. Una categoría que no existe se ignora.
+  // Filtros en la URL: ?cat=<slug de la categoría>&linea=<slug de la línea>&buscar=<texto>. Una categoría
+  // o línea que no existe se ignora.
   const buscar = params.get('buscar') ?? ''
   const categoria = categorias.find((c) => c.slug === params.get('cat')) ?? null
-  const hayFiltros = Boolean(categoria || buscar.trim())
+  // Las líneas son las de la categoría elegida. Con una sola categoría no hay pastillas para elegirla:
+  // sus líneas se muestran de entrada.
+  const categoriaDeLineas = categoria ?? (categorias.length === 1 ? categorias[0] : null)
+  const lineas = categoriaDeLineas?.lineas ?? []
+  const linea = lineas.find((l) => l.slug === params.get('linea')) ?? null
+  // Pastillas de líneas solo si separan algo: dos o más, o una que no tiene todos los productos de la categoría
+  const mostrarLineas = lineas.length > 1 || (lineas.length === 1 && lineas[0].cantidad < categoriaDeLineas.cantidad)
+  const hayFiltros = Boolean(categoria || linea || buscar.trim())
 
   const resultados = useMemo(
-    () => productos.filter((p) => (!categoria || p.categoriaSlug === categoria.slug) && coincideBusqueda(p, buscar)),
-    [productos, categoria, buscar],
+    () =>
+      productos.filter(
+        (p) =>
+          (!categoria || p.categoriaSlug === categoria.slug) &&
+          (!linea || (p.categoriaSlug === categoriaDeLineas.slug && p.lineaSlug === linea.slug)) &&
+          coincideBusqueda(p, buscar),
+      ),
+    [productos, categoria, categoriaDeLineas, linea, buscar],
   )
 
+  // "Inspiraciones · Fragancias masculinas · Tienda"
   useSeo({
-    titulo: categoria ? `${categoria.nombre} · ${TIENDA.seo.titulo}` : TIENDA.seo.titulo,
+    titulo: [linea?.nombre, categoria?.nombre, TIENDA.seo.titulo].filter(Boolean).join(' · '),
     descripcion: TIENDA.seo.descripcion,
   })
 
-  // Link de una categoría (o de "Todas"), conservando lo buscado
-  const urlCategoria = (slug) => {
-    const next = new URLSearchParams(params)
-    if (slug) next.set('cat', slug)
-    else next.delete('cat')
+  const aUrl = (next) => {
     const query = next.toString()
     return query ? `/tienda?${query}` : '/tienda'
+  }
+
+  // Link de una categoría (o de "Todas"), conservando lo buscado. Cambiar de categoría saca la línea.
+  const urlCategoria = (slug) => {
+    const next = new URLSearchParams(params)
+    next.delete('linea')
+    if (slug) next.set('cat', slug)
+    else next.delete('cat')
+    return aUrl(next)
+  }
+
+  // Link de una línea (o de "Todas las líneas"), conservando lo buscado. Lleva siempre la categoría.
+  const urlLinea = (slug) => {
+    const next = new URLSearchParams(params)
+    if (slug) {
+      next.set('cat', categoriaDeLineas.slug)
+      next.set('linea', slug)
+    } else {
+      next.delete('linea')
+      // Con una sola categoría no hay pastilla para elegirla: "Todas las líneas" vuelve a toda la tienda
+      if (categorias.length === 1) next.delete('cat')
+    }
+    return aUrl(next)
   }
 
   // La búsqueda reemplaza la URL (no llena el historial con cada letra)
@@ -134,9 +176,11 @@ export default function Tienda() {
   // Consulta por WhatsApp desde "¿No encontrás lo que buscás?": con lo buscado, si hay algo
   const mensajeBusqueda = buscar.trim() ? `¡Hola! Estoy buscando: ${buscar.trim()}` : undefined
 
+  // "11 productos en Fragancias masculinas · Inspiraciones"
+  const donde = [categoria?.nombre, linea?.nombre].filter(Boolean).join(' · ')
   const contador = [
     plural(resultados.length, 'producto', 'productos'),
-    categoria && `en ${categoria.nombre}`,
+    donde && `en ${donde}`,
     buscar.trim() && `para «${buscar.trim()}»`,
   ]
     .filter(Boolean)
@@ -206,7 +250,7 @@ export default function Tienda() {
 
               {categorias.length > 1 && (
                 <nav aria-label="Categorías" className="mt-3">
-                  <ul className="custom-scroll -mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 sm:-mx-4 sm:px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+                  <ul className={FILA_PILDORAS}>
                     <li>
                       <Link to={urlCategoria(null)} aria-current={!categoria ? 'true' : undefined} className={!categoria ? PILDORA_ACTIVA : PILDORA_INACTIVA}>
                         {TIENDA.todas}
@@ -223,6 +267,38 @@ export default function Tienda() {
                           >
                             {c.nombre}
                             <span className={`text-xs ${activa ? 'text-white/75' : 'text-slate-400'}`}>{c.cantidad}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </nav>
+              )}
+
+              {/* Líneas de la categoría elegida, debajo de las categorías */}
+              {mostrarLineas && (
+                <nav
+                  key={categoriaDeLineas.slug}
+                  aria-label={`Líneas de ${categoriaDeLineas.nombre}`}
+                  className={`mt-3 animate-fade-in ${categorias.length > 1 ? 'border-t border-slate-100 pt-3' : ''}`}
+                >
+                  <ul className={FILA_PILDORAS}>
+                    <li>
+                      <Link to={urlLinea(null)} aria-current={!linea ? 'true' : undefined} className={!linea ? LINEA_ACTIVA : LINEA_INACTIVA}>
+                        {TIENDA.todasLineas}
+                      </Link>
+                    </li>
+                    {lineas.map((l) => {
+                      const activa = linea?.slug === l.slug
+                      return (
+                        <li key={l.slug}>
+                          <Link
+                            to={urlLinea(activa ? null : l.slug)}
+                            aria-current={activa ? 'true' : undefined}
+                            className={activa ? LINEA_ACTIVA : LINEA_INACTIVA}
+                          >
+                            {l.nombre}
+                            <span className={`text-xs ${activa ? 'text-white/75' : 'text-slate-400'}`}>{l.cantidad}</span>
                           </Link>
                         </li>
                       )
