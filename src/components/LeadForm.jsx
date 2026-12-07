@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, m } from 'motion/react'
 import { SECTION_IDS, whatsappUrl } from '../config.js'
 import { FORMULARIO } from '../content.js'
+import { useSacudida } from '../hooks/useSacudida.js'
+import { POP } from '../lib/movimiento.js'
 import { WhatsAppIcon } from './icons.jsx'
 import TeamFaces from './TeamFaces.jsx'
 
@@ -85,31 +88,32 @@ function buildMessage(form) {
   return lines.join('\n')
 }
 
+// Tilde verde del campo válido: aparece con un "pop" y se va si el campo deja de ser válido
 function CheckIcon() {
   return (
-    <span
+    <m.span
       aria-hidden="true"
-      className="pointer-events-none absolute right-3 top-1/2 -mt-2.5 flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white shadow-sm animate-check-in"
+      className="pointer-events-none absolute right-3 top-1/2 -mt-2.5 flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white shadow-sm"
+      {...POP}
+      exit={{ opacity: 0, scale: 0.4, transition: { duration: 0.15 } }}
     >
       <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="3.5" viewBox="0 0 24 24">
         <path d={ICON_PATHS.check} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    </span>
+    </m.span>
   )
 }
 
-function TextField({ field, value, onChange, showError, shaking, onShakeEnd }) {
+// sacudida: número de intento de envío en el que este campo tenía error (0 = nunca); cada intento lo sacude
+function TextField({ field, value, onChange, showError, sacudida }) {
   const { name, id, label, icon, span, ...inputProps } = field
   const valid = VALIDATORS[name](value)
   const errorId = `${id}-error`
+  const ref = useRef(null)
+  useSacudida(ref, sacudida)
 
   return (
-    <div
-      className={`min-w-0 ${span} ${shaking ? 'animate-shake' : ''}`}
-      onAnimationEnd={(event) => {
-        if (event.animationName === 'shake') onShakeEnd(name)
-      }}
-    >
+    <div ref={ref} className={`min-w-0 ${span}`}>
       <label className={LABEL_CLASS} htmlFor={id}>{label}</label>
       <div className="relative">
         <input
@@ -130,7 +134,7 @@ function TextField({ field, value, onChange, showError, shaking, onShakeEnd }) {
             showError ? 'text-red-400' : 'text-slate-400 peer-focus:text-arbell-blue'
           }`}
         />
-        {valid && <CheckIcon />}
+        <AnimatePresence>{valid && <CheckIcon key="ok" />}</AnimatePresence>
       </div>
       {showError && (
         <p id={errorId} className="mt-1 text-[11px] leading-tight font-medium text-red-600">
@@ -145,7 +149,8 @@ export default function LeadForm() {
   const [form, setForm] = useState(INITIAL_FORM)
   // Los errores se muestran recién después del primer intento de envío
   const [attempted, setAttempted] = useState(false)
-  const [shaking, setShaking] = useState([])
+  // Último intento de envío con errores: { intento, campos } (los campos con error se sacuden)
+  const [sacudida, setSacudida] = useState({ intento: 0, campos: [] })
   const [notesOpen, setNotesOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const sendingTimer = useRef(null)
@@ -162,10 +167,6 @@ export default function LeadForm() {
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
-  function handleShakeEnd(name) {
-    setShaking((prev) => prev.filter((fieldName) => fieldName !== name))
-  }
-
   function toggleNotes() {
     const opening = !notesOpen
     setNotesOpen(opening)
@@ -180,7 +181,7 @@ export default function LeadForm() {
     const invalid = getErrors(form)
     if (invalid.length > 0) {
       setAttempted(true)
-      setShaking(invalid)
+      setSacudida((prev) => ({ intento: prev.intento + 1, campos: invalid }))
       const firstInvalid = TEXT_FIELDS.find(({ name }) => name === invalid[0])
       document.getElementById(firstInvalid.id)?.focus()
       return
@@ -260,8 +261,7 @@ export default function LeadForm() {
                 value={form[field.name]}
                 onChange={handleChange}
                 showError={errors.includes(field.name)}
-                shaking={shaking.includes(field.name)}
-                onShakeEnd={handleShakeEnd}
+                sacudida={sacudida.campos.includes(field.name) ? sacudida.intento : 0}
               />
             ))}
 

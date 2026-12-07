@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { whatsappUrl } from '../config.js'
 import { TIENDA } from '../content.js'
@@ -11,6 +11,7 @@ import NotaPrecio from '../components/tienda/NotaPrecio.jsx'
 import ProductCard from '../components/tienda/ProductCard.jsx'
 import { useCarrito } from '../context/carrito.js'
 import { useProducto, useProductos } from '../hooks/useCatalogo.js'
+import { useSacudida } from '../hooks/useSacudida.js'
 import { recortar, useSeo } from '../hooks/useSeo.js'
 import { formatPrecio } from '../lib/texto.js'
 import NoEncontrado from './NoEncontrado.jsx'
@@ -77,7 +78,10 @@ function Detalle({ producto }) {
   const todos = useProductos()
   const [variante, setVariante] = useState(null)
   const [cantidad, setCantidad] = useState(1)
-  const [faltaVariante, setFaltaVariante] = useState(false)
+  // Intentos de agregar sin elegir la opción (0 = ninguno): cada uno sacude el aviso
+  const [faltaVariante, setFaltaVariante] = useState(0)
+  const avisoRef = useRef(null)
+  useSacudida(avisoRef, faltaVariante)
   const tieneVariantes = producto.variantes.length > 0
 
   useSeo({
@@ -92,7 +96,7 @@ function Detalle({ producto }) {
 
   const agregarAlCarrito = () => {
     if (tieneVariantes && !variante) {
-      setFaltaVariante(true)
+      setFaltaVariante((n) => n + 1)
       document.getElementById('variantes')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
@@ -155,7 +159,7 @@ function Detalle({ producto }) {
                           checked={variante === v}
                           onChange={() => {
                             setVariante(v)
-                            setFaltaVariante(false)
+                            setFaltaVariante(0)
                           }}
                           className="sr-only"
                         />
@@ -163,8 +167,8 @@ function Detalle({ producto }) {
                       </label>
                     ))}
                   </div>
-                  {faltaVariante && (
-                    <p role="alert" className="mt-2 text-sm font-semibold text-red-600 animate-shake">
+                  {faltaVariante > 0 && (
+                    <p ref={avisoRef} role="alert" className="mt-2 text-sm font-semibold text-red-600">
                       {P.faltaOpcion}
                     </p>
                   )}

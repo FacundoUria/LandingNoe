@@ -23,10 +23,6 @@
   --animate-photo-in: photo-in 1000ms var(--ease-soft) backwards;
   /* Solo fundido: lo usan las entradas de arriba con movimiento reducido */
   --animate-fade-in: fade-in 600ms ease-out backwards;
-  /* Check verde de campo válido */
-  --animate-check-in: check-in 300ms var(--ease-spring) backwards;
-  /* Campo con error al intentar enviar */
-  --animate-shake: shake 400ms ease-in-out;
   /* Círculos del fondo del hero */
   --animate-float-slow: float-slow 18s ease-in-out infinite;
   --animate-float-slower: float-slower 22s ease-in-out infinite;
@@ -42,15 +38,8 @@
   --animate-redraw: draw 600ms var(--ease-soft);
   /* Óvalo a mano de la pestaña activa (trazo en px de pantalla, ver WhyChooseUs) */
   --animate-draw-oval: draw-oval 900ms var(--ease-soft) both;
-  /* Barra de progreso del autoplay de "¿Por qué elegir Bellissima?" */
-  --animate-progress: progress 6s linear forwards;
-  /* Mini ilustraciones de "¿Por qué elegir Bellissima?" (el estado final es el del elemento) */
-  --animate-fan-in: fan-in 600ms var(--ease-spring) backwards;
-  --animate-light-on: light-on 500ms var(--ease-spring) backwards;
   /* Puntos de "escribiendo…" del chat de Preguntas frecuentes (se escalonan con delay) */
   --animate-typing: typing 1s ease-in-out infinite;
-  /* Entrada de cada burbuja del chat: pop desde su lado (con origin-bottom-left/right) */
-  --animate-bubble-in: bubble-in 320ms var(--ease-spring) backwards;
   /* Destellos: titilan muy lento después de dibujarse */
   --animate-twinkle: twinkle 5s ease-in-out infinite;
   /* "Saludo" del botón de WhatsApp cada 8s */
@@ -73,32 +62,6 @@
     from {
       opacity: 0;
       transform: scale(1.08);
-    }
-  }
-
-  @keyframes check-in {
-    from {
-      opacity: 0;
-      transform: scale(0.4);
-    }
-  }
-
-  @keyframes shake {
-    0%,
-    100% {
-      transform: translateX(0);
-    }
-    20% {
-      transform: translateX(-6px);
-    }
-    40% {
-      transform: translateX(5px);
-    }
-    60% {
-      transform: translateX(-4px);
-    }
-    80% {
-      transform: translateX(2px);
     }
   }
 
@@ -148,13 +111,6 @@
     }
   }
 
-  @keyframes bubble-in {
-    from {
-      opacity: 0;
-      transform: scale(0.9);
-    }
-  }
-
   @keyframes typing {
     0%,
     60%,
@@ -165,33 +121,6 @@
     30% {
       opacity: 1;
       transform: translateY(-3px);
-    }
-  }
-
-  @keyframes fan-in {
-    from {
-      opacity: 0;
-      transform: translateX(0) rotate(0) scale(0.85);
-    }
-  }
-
-  @keyframes light-on {
-    0% {
-      background-color: rgb(255 255 255 / 0.12);
-      color: rgb(255 255 255 / 0.5);
-      transform: scale(0.85);
-    }
-    60% {
-      transform: scale(1.12);
-    }
-  }
-
-  @keyframes progress {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
     }
   }
 
@@ -263,24 +192,6 @@ body {
   }
 }
 
-@layer components {
-  /* Reveal al entrar en pantalla (ver useReveal). Solo opacity/transform: no mueve el layout.
-     El retardo se pasa con la variable --reveal-delay. */
-  .reveal {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-      opacity 600ms var(--ease-soft),
-      transform 600ms var(--ease-soft);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Previene el auto-zoom de iOS Safari al enfocar un campo (solo pantallas chicas) */
 @media (width < 48rem) {
   input,
@@ -313,11 +224,7 @@ body {
   /* Entradas de la primera pantalla: solo fundido, sin desplazamiento */
   .animate-fade-up,
   .animate-photo-in,
-  .animate-note-in,
-  .animate-check-in,
-  .animate-bubble-in,
-  .animate-fan-in,
-  .animate-light-on {
+  .animate-note-in {
     animation-name: fade-in;
   }
 
@@ -329,8 +236,7 @@ body {
   .animate-twinkle,
   .animate-wiggle,
   .animate-ping,
-  .animate-pulse,
-  .animate-shake {
+  .animate-pulse {
     animation: none;
   }
 
@@ -340,11 +246,6 @@ body {
   [class*='animate-redraw'] {
     animation: none;
     stroke-dashoffset: 0;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 }
 

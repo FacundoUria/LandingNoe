@@ -9,14 +9,21 @@
 /** Curva de salida suave: la misma que --ease-soft de index.css. */
 export const EASE = [0.22, 1, 0.36, 1]
 
+/** Con un leve rebote al final: la misma que --ease-spring de index.css (pops, burbujas, tildes). */
+export const EASE_SALTO = [0.34, 1.56, 0.64, 1]
+
+/** Entrada "pop" de algo chico (tilde, burbuja): de 40 % a tamaño real con un leve rebote. */
+export const POP = {
+  initial: { opacity: 0, scale: 0.4 },
+  animate: { opacity: 1, scale: 1 },
+  transition: { duration: 0.3, ease: EASE_SALTO },
+}
+
 /** Duración base de las entradas (s). */
 export const DURACION = 0.6
 
 /** Apariciones al scrollear: una sola vez, apenas el elemento está a menos de un 10 % de entrar. */
 export const VIEWPORT = { once: true, margin: '0px 0px 10% 0px' }
-
-/** Retardo de cascada (s): 60 ms entre ítems, se reinicia cada `porFila`. */
-export const cascada = (i, porFila = 4) => (i % porFila) * 0.06
 
 /**
  * Funciones de animación de motion (domAnimation, en un archivo aparte) para <LazyMotion>. Se piden después

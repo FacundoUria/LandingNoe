@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { m, useInView } from 'motion/react'
 import { SECTION_IDS, TEAM_AVATAR } from '../config.js'
 import { PREGUNTAS_FRECUENTES } from '../content.js'
-import { useReveal } from '../hooks/useReveal.js'
+import { EASE_SALTO } from '../lib/movimiento.js'
 import HandUnderline from './HandUnderline.jsx'
 import TeamFaces from './TeamFaces.jsx'
 
@@ -83,24 +84,39 @@ function DoubleCheck({ read }) {
   )
 }
 
-// Burbuja de ellas: izquierda, blanca, con mini foto; entra con un "pop" desde su lado
+// Cada burbuja entra con un "pop" desde su lado (origin-bottom-left/right en className)
+function Entrada({ className, children, ...props }) {
+  return (
+    <m.div
+      className={className}
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.32, ease: EASE_SALTO }}
+      {...props}
+    >
+      {children}
+    </m.div>
+  )
+}
+
+// Burbuja de ellas: izquierda, blanca, con mini foto
 function TheirBubble({ time, children }) {
   return (
-    <div className="flex items-end gap-2.5 origin-bottom-left animate-bubble-in">
+    <Entrada className="flex items-end gap-2.5 origin-bottom-left">
       <img src={TEAM_AVATAR} alt="" className="shrink-0 w-7 h-7 rounded-full object-cover ring-2 ring-white" />
       <div className="relative max-w-[82%] rounded-2xl rounded-bl-sm bg-white px-4 pt-2.5 pb-1.5 text-sm text-slate-700 leading-relaxed shadow-sm">
         <Tail side="left" />
         {children}
         <span className="mt-1 block text-right text-[10px] text-slate-400">{time}</span>
       </div>
-    </div>
+    </Entrada>
   )
 }
 
 // Burbuja de quien pregunta: derecha, azul, con hora y doble check
 function MyBubble({ time, read, children }) {
   return (
-    <div className="flex justify-end origin-bottom-right animate-bubble-in">
+    <Entrada className="flex justify-end origin-bottom-right">
       <div className="relative max-w-[80%] rounded-2xl rounded-br-sm bg-arbell-blue px-4 pt-2 pb-1.5 text-sm font-medium text-white shadow-sm shadow-arbell-blue/20">
         <Tail side="right" />
         {children}
@@ -109,13 +125,14 @@ function MyBubble({ time, read, children }) {
           <DoubleCheck read={read} />
         </span>
       </div>
-    </div>
+    </Entrada>
   )
 }
 
+// "Escribiendo…": los puntos son un loop CSS
 function TypingBubble() {
   return (
-    <div className="flex items-end gap-2.5 origin-bottom-left animate-bubble-in" aria-hidden="true">
+    <Entrada className="flex items-end gap-2.5 origin-bottom-left" aria-hidden="true">
       <img src={TEAM_AVATAR} alt="" className="shrink-0 w-7 h-7 rounded-full object-cover ring-2 ring-white" />
       <div className="relative flex items-center gap-1 rounded-2xl rounded-bl-sm bg-white px-4 py-3.5 shadow-sm">
         <Tail side="left" />
@@ -123,7 +140,7 @@ function TypingBubble() {
           <span key={delay} className="block w-1.5 h-1.5 rounded-full bg-slate-400 animate-typing" style={{ animationDelay: `${delay}ms` }} />
         ))}
       </div>
-    </div>
+    </Entrada>
   )
 }
 
@@ -138,7 +155,8 @@ function goToForm() {
 // propias llega un mensaje con el botón al formulario. Con movimiento reducido: sin demo ni
 // "escribiendo…", las respuestas aparecen directo.
 export default function FaqChat() {
-  const [chatRef, chatVisible] = useReveal({ threshold: 0.3 })
+  const chatRef = useRef(null)
+  const chatVisible = useInView(chatRef, { once: true, amount: 0.3, margin: '0px 0px -8% 0px' })
   const [messages, setMessages] = useState([])
   const [typing, setTyping] = useState(false)
   const [asked, setAsked] = useState([])

@@ -1,4 +1,5 @@
-import { useReveal } from '../hooks/useReveal.js'
+import { useRef } from 'react'
+import { useInView } from 'motion/react'
 
 // Dibujos a mano de la identidad del flyer: trazo irregular tipo marcador, sin relleno.
 const SHAPES = {
@@ -42,8 +43,11 @@ const SHAPES = {
 
 // Decorativo (aria-hidden, sin eventos). Se dibuja al entrar en pantalla, una sola vez.
 // twinkle: después de dibujarse, titila muy lento (pensado para los destellos).
+// El trazo es un keyframe CSS (draw): motion solo decide cuándo empieza (useInView, que no espera a que
+// bajen sus funciones de animación). Así se dibuja igual en el hero.
 export default function Doodle({ type, className = '', delay = 0, twinkle = false, strokeWidth = 2.5 }) {
-  const [ref, visible] = useReveal({ threshold: 0.5 })
+  const ref = useRef(null)
+  const visible = useInView(ref, { once: true, amount: 0.5, margin: '0px 0px -8% 0px' })
   const { viewBox, paths } = SHAPES[type]
   const drawMs = 800 + (paths.length - 1) * 250
 

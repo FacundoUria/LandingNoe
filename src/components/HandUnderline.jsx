@@ -1,11 +1,13 @@
-import { useReveal } from '../hooks/useReveal.js'
+import { useRef } from 'react'
+import { useInView } from 'motion/react'
 
 // Subrayado irregular estilo marcador (como los óvalos y flechas del flyer de la clienta).
-// Por defecto se dibuja una vez, cuando la palabra entra en pantalla (delay en ms).
-// Con onHover se dibuja al pasar el mouse sobre el elemento .group/underline más cercano
-// (y se borra al salir); en ese caso el texto puede partirse en varias líneas.
-function Underline({ children, delay, onHover }) {
-  const [ref, visible] = useReveal({ threshold: 0.6 })
+// Por defecto se dibuja una vez, cuando la palabra entra en pantalla (delay en ms): el trazo es CSS y
+// motion (useInView) decide cuándo. Con onHover se dibuja al pasar el mouse sobre el elemento
+// .group/underline más cercano (y se borra al salir); en ese caso el texto puede partirse en varias líneas.
+export function Underline({ children, delay, onHover }) {
+  const ref = useRef(null)
+  const visible = useInView(ref, { once: true, amount: 0.6, margin: '0px 0px -8% 0px' })
   const drawClass = onHover
     ? 'transition-[stroke-dashoffset] duration-500 ease-soft group-hover/underline:[stroke-dashoffset:0]'
     : visible

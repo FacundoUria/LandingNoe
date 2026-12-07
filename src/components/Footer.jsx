@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import { CATALOGO_URL, SECTION_IDS, STORE_URL, whatsappUrl } from '../config.js'
 import { FOOTER, NAV } from '../content.js'
+import Reveal from './Reveal.jsx'
 import Wave from './Wave.jsx'
 
 const EXTERNAL = { rel: 'noopener noreferrer', target: '_blank' }
@@ -31,7 +32,7 @@ export default function Footer() {
 
       <div className="page-container">
         <div className="flex flex-col items-center gap-5 mb-6 lg:flex-row lg:justify-between lg:mb-0 lg:text-left">
-          <div className="flex flex-col items-center lg:flex-row lg:gap-3">
+          <Reveal y={12} className="flex flex-col items-center lg:flex-row lg:gap-3">
             <img
               src="/images/logo.jpg"
               alt="Distribuidora Bellissima"
@@ -42,9 +43,9 @@ export default function Footer() {
               <span className="text-base lg:text-lg font-black text-white tracking-tight">Distribuidora Bellissima</span>
               <span className="text-[11px] font-medium text-arbell-accent uppercase tracking-wider">{FOOTER.bajada}</span>
             </div>
-          </div>
+          </Reveal>
 
-          <nav aria-label="Enlaces del pie">
+          <Reveal as="nav" y={12} delay={100} aria-label="Enlaces del pie">
             <ul className="flex flex-wrap items-center justify-center gap-x-4 md:gap-x-2 gap-y-1.5 text-xs lg:text-sm font-medium text-white/80">
               {LINKS.map(({ label, ...linkProps }, index) => (
                 <li key={label} className="flex items-center gap-2">
@@ -59,12 +60,12 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </nav>
+          </Reveal>
         </div>
 
-        <div className="text-[11px] lg:text-xs text-white/50 lg:mt-10 lg:pt-6 lg:border-t lg:border-white/10">
+        <Reveal y={12} delay={200} className="text-[11px] lg:text-xs text-white/50 lg:mt-10 lg:pt-6 lg:border-t lg:border-white/10">
           © {new Date().getFullYear()} {FOOTER.copyright}
-        </div>
+        </Reveal>
       </div>
     </footer>
   )

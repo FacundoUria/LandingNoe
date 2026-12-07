@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useInView } from 'motion/react'
+import { animate } from 'motion/mini'
 import { POR_QUE_ELEGIRNOS } from '../content.js'
 import { usePausaFueraDePantalla } from '../hooks/usePausaFueraDePantalla.js'
-import { useReveal } from '../hooks/useReveal.js'
 import Doodle from './Doodle.jsx'
 import Reveal from './Reveal.jsx'
 import WhyIllustration from './WhyIllustration.jsx'
@@ -9,6 +10,43 @@ import WhyIllustration from './WhyIllustration.jsx'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 // Desplazamiento horizontal mínimo (px) para tomar un gesto como swipe
 const SWIPE_PX = 50
+// Cuánto dura cada tema con el autoplay (s)
+const AUTOPLAY_S = 6
+
+// Barra del autoplay de la pestaña activa: se llena en 6 s y al terminar pasa al tema siguiente.
+// Imperativa con motion/mini (WAAPI) para poder pausarla: con hover, fuera de pantalla o con la pestaña oculta.
+function BarraAutoplay({ corriendo, alTerminar }) {
+  const ref = useRef(null)
+  const animacion = useRef(null)
+  const terminar = useRef(alTerminar)
+
+  useEffect(() => {
+    terminar.current = alTerminar
+  })
+
+  useEffect(() => {
+    let vigente = true
+    const anim = animate(ref.current, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: AUTOPLAY_S, ease: 'linear' })
+    anim.pause()
+    animacion.current = anim
+    anim.then(() => vigente && terminar.current())
+    return () => {
+      vigente = false
+      anim.cancel()
+    }
+  }, [])
+
+  useEffect(() => {
+    const anim = animacion.current
+    if (!anim) return
+    const sincronizar = () => (corriendo && !document.hidden ? anim.play() : anim.pause())
+    sincronizar()
+    document.addEventListener('visibilitychange', sincronizar)
+    return () => document.removeEventListener('visibilitychange', sincronizar)
+  }, [corriendo])
+
+  return <span ref={ref} className="block h-full rounded-full bg-arbell-accent origin-left" style={{ transform: 'scaleX(0)' }} />
+}
 
 // Óvalo dibujado a mano alrededor del nombre activo (como el de "Noe" en el flyer).
 // Va dentro del mismo span que el texto y se extiende en em, así rodea el ancho real del
@@ -50,7 +88,8 @@ export default function WhyChooseUs() {
   const [{ active, runs }, setState] = useState({ active: 0, runs: temas.map(() => 0) })
   const [autoplay, setAutoplay] = useState(() => !window.matchMedia(REDUCED_MOTION_QUERY).matches)
   const [hovered, setHovered] = useState(false)
-  const [selectorRef, selectorVisible] = useReveal({ threshold: 0.4 })
+  const selectorRef = useRef(null)
+  const selectorVisible = useInView(selectorRef, { once: true, amount: 0.4, margin: '0px 0px -8% 0px' })
   const tabsRef = useRef(null)
   const tabRefs = useRef([])
   const panelColRef = useRef(null)
@@ -58,9 +97,9 @@ export default function WhyChooseUs() {
   const swipeStart = useRef(null)
   // Fuera de pantalla, los destellos y la barra del autoplay quedan en pausa
   const sectionRef = useRef(null)
-  usePausaFueraDePantalla(sectionRef)
+  const enPantalla = usePausaFueraDePantalla(sectionRef)
 
-  const running = autoplay && selectorVisible && !hovered
+  const running = autoplay && selectorVisible && enPantalla && !hovered
 
   function goTo(index) {
     setState((prev) => {
@@ -188,12 +227,7 @@ export default function WhyChooseUs() {
                     </span>
                     {selected && autoplay && (
                       <span aria-hidden="true" className="absolute inset-x-5 bottom-0.5 h-0.5 lg:static lg:mt-3.5 lg:block lg:h-1 lg:max-w-[12rem] rounded-full bg-slate-200/80 overflow-hidden">
-                        <span
-                          key={`progress-${runs[index]}`}
-                          className="block h-full rounded-full bg-arbell-accent origin-left animate-progress"
-                          style={{ animationPlayState: running ? 'running' : 'paused' }}
-                          onAnimationEnd={() => goTo(active + 1)}
-                        />
+                        <BarraAutoplay key={`progress-${runs[index]}`} corriendo={running} alTerminar={() => goTo(active + 1)} />
                       </span>
                     )}
                   </button>

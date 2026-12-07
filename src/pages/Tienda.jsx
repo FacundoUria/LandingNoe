@@ -4,6 +4,7 @@ import { STORE_URL, whatsappUrl } from '../config.js'
 import { TIENDA } from '../content.js'
 import Doodle from '../components/Doodle.jsx'
 import HandUnderline from '../components/HandUnderline.jsx'
+import Reveal from '../components/Reveal.jsx'
 import { WhatsAppIcon } from '../components/icons.jsx'
 import Icono from '../components/tienda/Icono.jsx'
 import MasProductos from '../components/tienda/MasProductos.jsx'
@@ -28,6 +29,26 @@ const SPAN_MOBILE = ['col-span-2', 'col-span-1']
 const SPAN_MD = ['md:col-span-3', 'md:col-span-1', 'md:col-span-2']
 const SPAN_LG = ['lg:col-span-4', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3']
 const libres = (n, columnas) => (columnas - (n % columnas)) % columnas
+
+// Los primeros lugares de la grilla pueden quedar en la primera pantalla: entran con CSS, sin esperar a
+// las funciones de motion (bajan después del load) ni frenar el LCP. El resto aparece al llegar con el
+// scroll, en cascada dentro de cada fila.
+const EN_PRIMERA_PANTALLA = 4
+
+function ItemGrilla({ i, className = '', children }) {
+  if (i < EN_PRIMERA_PANTALLA) {
+    return (
+      <li className={`animate-fade-up ${className}`} style={{ animationDelay: `${i * 60}ms` }}>
+        {children}
+      </li>
+    )
+  }
+  return (
+    <Reveal as="li" delay={(i % 4) * 60} className={className}>
+      {children}
+    </Reveal>
+  )
+}
 const espacioFinal = (n) => `${SPAN_MOBILE[libres(n, 2)]} ${SPAN_MD[libres(n, 3)]} ${SPAN_LG[libres(n, 4)]}`
 
 function Encabezado() {
@@ -244,18 +265,15 @@ export default function Tienda() {
             ) : (
               <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                 {resultados.map((producto, i) => (
-                  <li key={producto.slug} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
+                  <ItemGrilla key={producto.slug} i={i}>
                     <ProductCard producto={producto} />
-                  </li>
+                  </ItemGrilla>
                 ))}
                 {/* Último lugar de la grilla: ocupa lo que queda libre en la última fila (con 1 producto,
                     va al lado de la tarjeta); si la fila está completa, toma una fila entera */}
-                <li
-                  className={`animate-fade-up ${espacioFinal(resultados.length)}`}
-                  style={{ animationDelay: `${Math.min(resultados.length, 8) * 60}ms` }}
-                >
+                <ItemGrilla i={resultados.length} className={espacioFinal(resultados.length)}>
                   <MasProductos enCaja mensaje={mensajeBusqueda} className="h-full min-h-40" />
-                </li>
+                </ItemGrilla>
               </ul>
             )}
           </>

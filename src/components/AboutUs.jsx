@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
+import { useInView } from 'motion/react'
 import { SECTION_IDS, TEAM_AVATAR, TEAM_IMAGE } from '../config.js'
 import { QUIENES_SOMOS } from '../content.js'
-import { useReveal } from '../hooks/useReveal.js'
 import Doodle from './Doodle.jsx'
 import HandUnderline from './HandUnderline.jsx'
 import Reveal from './Reveal.jsx'
@@ -25,7 +25,8 @@ function withHighlights(text) {
 
 // Foto con un marco de color desplazado detrás que se acomoda al aparecer
 function TeamPhoto() {
-  const [ref, visible] = useReveal({ threshold: 0.25 })
+  const ref = useRef(null)
+  const visible = useInView(ref, { once: true, amount: 0.25, margin: '0px 0px -8% 0px' })
 
   return (
     <div ref={ref} className="relative">
@@ -45,7 +46,9 @@ function TeamPhoto() {
         src={TEAM_IMAGE}
         alt={QUIENES_SOMOS.imagenAlt}
         loading="lazy"
-        className={`reveal ${visible ? 'is-visible' : ''} relative w-full aspect-[4/3] object-cover object-top rounded-3xl shadow-lg border border-white`}
+        className={`relative w-full aspect-[4/3] object-cover object-top rounded-3xl shadow-lg border border-white transition duration-600 ease-soft motion-reduce:translate-y-0 ${
+          visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+        }`}
       />
       <Doodle type="heart" delay={700} className="hidden sm:block absolute -top-7 -right-5 lg:-top-10 lg:-right-9 w-12 h-12 lg:w-16 lg:h-16 rotate-12 text-arbell-accent" />
     </div>
