@@ -142,7 +142,7 @@ export const PRODUCTOS = [
     categoria: FRAGANCIAS_FEMENINAS,
     linea: 'Premium',
     precio: 22900,
-    presentacion: null, // TODO presentación
+    presentacion: '50 ml',
     familia: 'Floral',
     descripcion:
       'Aroma clásico y femenino, ideal para mujeres seguras y elegantes. Perfecta para cualquier ocasión, resaltando la feminidad con su toque floral y delicado.',
@@ -377,7 +377,7 @@ export const PRODUCTOS = [
     linea: 'Inspiraciones',
     precio: 16900,
     presentacion: '50 ml',
-    descripcion: '', // TODO descripción
+    descripcion: '',
     notas: {
       salida: 'pomelo, notas marinas y mandarina',
       corazon: 'hoja de laurel y jazmín',
